@@ -38,7 +38,7 @@ impl Modify for BearerAuth {
     modifiers(&BearerAuth),
     paths(
         handlers::register, handlers::login, handlers::me, handlers::categories,
-        handlers::my_profile, handlers::update_my_profile,
+        handlers::my_profile, handlers::update_my_profile, handlers::public_provider, handlers::public_provider_reviews,
         handlers::create_job, handlers::my_jobs, handlers::matching, handlers::get_job, handlers::job_history, handlers::change_status,
         handlers::create_quote, handlers::job_quotes, handlers::my_quote, handlers::update_quote, handlers::withdraw_quote, handlers::accept_quote, handlers::my_quotes,
         handlers::create_review, handlers::job_review, handlers::update_review,
@@ -53,6 +53,8 @@ pub fn router(state: AppState, cors: CorsLayer) -> Router {
         .route("/auth/me", get(handlers::me))
         .route("/categories", get(handlers::categories))
         .route("/providers/me", get(handlers::my_profile).put(handlers::update_my_profile))
+        .route("/providers/{id}", get(handlers::public_provider))
+        .route("/providers/{id}/reviews", get(handlers::public_provider_reviews))
         .route("/job-requests", post(handlers::create_job))
         .route("/job-requests/mine", get(handlers::my_jobs))
         .route("/job-requests/matching", get(handlers::matching))

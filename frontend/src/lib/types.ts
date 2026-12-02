@@ -139,3 +139,29 @@ export interface Review {
   /** true only for the author before editable_until */
   can_edit: boolean
 }
+
+/** US-09: public provider profile, without contact data (spec 002) */
+export interface PublicProvider {
+  id: string
+  business_name: string
+  description: string
+  service_city: string
+  category_names: string[]
+  avg_rating: number
+  completed_jobs: number
+}
+
+export interface PublicReview {
+  id: string
+  rating: number
+  comment: string | null
+  created_at: string
+  customer_name: string
+}
+
+export interface PublicReviewPage {
+  items: PublicReview[]
+  page: number
+  page_size: number
+  total: number
+}

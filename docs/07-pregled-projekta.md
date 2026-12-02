@@ -5,10 +5,10 @@ Popravi.si je spletna aplikacija, kjer stranka objavi povpraševanje za manjše 
 
 | | |
 |---|---|
-| **Obseg** | MVP je narejen v celoti: 7 od 14 funkcionalnosti |
+| **Obseg** | MVP je narejen v celoti: 8 od 14 funkcionalnosti |
 | **Zgradba** | baza PostgreSQL, backend v Rustu (Axum, SeaORM), frontend v Reactu |
 | **Zagon** | Docker Compose |
-| **Testi** | frontend: 24 testov, lint in build uspešni; backend: 16 unit in 11 API testov |
+| **Testi** | frontend: 29 testov, lint in build uspešni; backend: 17 unit in 13 API testov |
 
 ## 1.2 Implementirane funkcionalnosti
 
@@ -21,6 +21,7 @@ Popravi.si je spletna aplikacija, kjer stranka objavi povpraševanje za manjše 
 | F5 Primerjava in sprejem ponudbe | US-05 | ✓ narejeno |
 | F6 Spremljanje statusa dela | US-06 | ✓ narejeno |
 | F7 Ocena izvajalca | US-07 | ✓ narejeno ([spec 001](specs/001-ocena-izvajalca/spec.md)) |
+| F9 Javni profil izvajalca | US-09 | ✓ narejeno ([spec 002](specs/002-javni-profil/spec.md)) |
 
 
 ## 1.3 Manjkajoče funkcionalnosti
@@ -28,7 +29,6 @@ Popravi.si je spletna aplikacija, kjer stranka objavi povpraševanje za manjše 
 | Funkcionalnost | Zgodba |
 |---|---|
 | F8 Preverjanje izvajalcev | US-08 |
-| F9 Javni profil izvajalca | US-09 |
 | F10 Urejanje kategorij | US-10 |
 | F11 Samodejni potek povpraševanja | US-11 |
 | F12 Pregled za izvajalca | US-12 |
@@ -36,7 +36,7 @@ Popravi.si je spletna aplikacija, kjer stranka objavi povpraševanje za manjše 
 | F14 Iskanje izvajalcev | US-14 |
 
 ## 1.4 Izpolnjeni sprejemni kriteriji
-Vseh **35 od 35** kriterijev je izpolnjenih.
+Vseh **39 od 39** kriterijev je izpolnjenih.
 
 | Zgodba | Kriteriji | Kaj je pokrito |
 |---|---|---|
@@ -47,3 +47,4 @@ Vseh **35 od 35** kriterijev je izpolnjenih.
 | US-05 | 5 od 5 | stranka vidi samo svoje ponudbe, potrditev, sprejem v eni transakciji |
 | US-06 | 5 od 5 | prehode dela samo pravi izvajalec, 409 pri neveljavnem prehodu, zgodovina, preklic z razlogom |
 | US-07 | 5 od 5 | ocena samo za zaključeno delo lastnika, 1–5 in komentar do 1000 znakov, ena ocena na delo, preračun `avg_rating` in `completed_jobs`, popravek 7 dni |
+| US-09 | 4 od 4 | javno brez prijave samo za preverjene in aktivne, brez kontaktov in davčne, ocene brez skritih po 10 na stran, povezava iz primerjave ponudb |

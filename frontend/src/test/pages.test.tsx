@@ -100,6 +100,14 @@ describe('US-05 tabela ponudb', () => {
     expect(calls.some((c) => c.url.includes('sort=start'))).toBe(true)
   })
 
+  it('US-09: povezava Profil odpre javni profil mojstra', async () => {
+    const base = { job_request_id: 'j1', provider_avg_rating: 4.5, provider_completed_jobs: 3, estimated_hours: 1, message: null, status: 'PENDING', created_at: '2026-11-07T10:00:00Z', price: 60, earliest_start: '2026-11-10' }
+    mockFetch({ '/quotes?sort': [{ ...base, id: 'q1', provider_id: 'p1', provider_name: 'Marko s.p.' }, { ...base, id: 'q2', provider_id: 'p2', provider_name: 'Hitri s.p.' }] })
+    renderPage(<QuotesTable jobId="j1" canAccept={false} onAccepted={() => {}} />)
+    expect(await screen.findByRole('link', { name: 'Profil Marko s.p.' })).toHaveAttribute('href', '/mojstri/p1')
+    expect(screen.getByRole('link', { name: 'Profil Hitri s.p.' })).toHaveAttribute('href', '/mojstri/p2')
+  })
+
   it('brez pravice ni gumba Sprejmi', async () => {
     mockFetch({ '/quotes?sort': [] })
     renderPage(<QuotesTable jobId="j1" canAccept={false} onAccepted={() => {}} />)

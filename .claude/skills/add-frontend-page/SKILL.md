@@ -10,5 +10,5 @@ description: Dodajanje nove strani ali komponente v React frontend. Uporabi, ko 
 3. Stran: `frontend/src/pages/XxxPage.tsx`. Za zgled vzemi `MyQuotesPage.tsx` (`useQuery` + `api<T>()`, stanje nalaganja, prazno stanje).
    Del obstoječe strani (npr. na `JobPage`) daj v `components/` in ga prikaži glede na vlogo in status.
 4. Obrazec: zod shemo izvozi iz datoteke obrazca (zgled `QuoteForm.tsx`), z istimi omejitvami kot backend. Napako strežnika prikaži z `applyServerError` iz `lib/forms.ts`. Vsak vnos ima `<label htmlFor>`.
-5. Pot v `App.tsx` z `RequireRole`, po potrebi `NavLink` v meniju.
+5. Pot v `App.tsx` z `RequireRole`, po potrebi `NavLink` v meniju. Javna stran (brez prijave, npr. `/mojstri/:id`) je brez `RequireRole`, njena končna točka na backendu pa brez `CurrentUser`.
 6. Testi: skill `write-tests`.
