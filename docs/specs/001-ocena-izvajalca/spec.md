@@ -1,6 +1,6 @@
 # 001 Ocena izvajalca
 
-Status: osnutek (čaka na potrditev uporabnika)
+Status: potrjeno
 Zgodba: US-07 (F7), `docs/05-uporabniske-zgodbe.md`
 Vloga: stranka
 
