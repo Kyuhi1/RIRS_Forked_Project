@@ -1,6 +1,6 @@
 # 002 Javni profil izvajalca
 
-Status: osnutek
+Status: potrjeno
 Zgodba: US-09 (F9), `docs/05-uporabniske-zgodbe.md`
 Vloga: obiskovalec in stranka
 
