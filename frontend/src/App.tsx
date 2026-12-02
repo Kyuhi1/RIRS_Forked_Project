@@ -11,6 +11,7 @@ import JobPage from './pages/JobPage'
 import MatchingPage from './pages/MatchingPage'
 import MyQuotesPage from './pages/MyQuotesPage'
 import ProfilePage from './pages/ProfilePage'
+import ProviderPublicPage from './pages/ProviderPublicPage'
 
 function RequireRole({ roles, children }: { roles: Role[]; children: ReactNode }) {
   const { user } = useAuth()
@@ -91,6 +92,8 @@ export default function App() {
           <Route path="/dela" element={<RequireRole roles={['PROVIDER']}><MatchingPage /></RequireRole>} />
           <Route path="/ponudbe" element={<RequireRole roles={['PROVIDER']}><MyQuotesPage /></RequireRole>} />
           <Route path="/profil" element={<RequireRole roles={['PROVIDER']}><ProfilePage /></RequireRole>} />
+          {/* US-09: public, without RequireRole */}
+          <Route path="/mojstri/:id" element={<ProviderPublicPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
