@@ -77,19 +77,29 @@ Orodja za branje imajo `readOnlyHint`, `accept_quote` pa `destructiveHint`, zato
 
 ## Primer uporabe z agentom
 
-Poziv v Claude Code:
+Dejanski zapis dveh sej Claude Code (`claude -p`, naložen samo strežnik `popravi`, dovoljena samo njegova orodja) proti lokalnemu backendu z demo podatki. ID-ji so skrajšani.
 
-> Objavi povpraševanje: v kuhinji v Mariboru (2000) mi pušča pipa, proračun do 80 €. Ko pride ponudba, mi jo pokaži.
+**Seja 1:** *"Objavi povpraševanje na Popravi.si: v kuhinji v Mariboru (poštna 2000, Glavni trg 5) mi že tri dni pušča pipa, kaplja tudi ponoči. Proračun do 80 €, termin naslednji teden. Nato mi povej, kaj si objavil in v kakšnem statusu je."*
 
-Agent pri tem uporabi več orodij:
+| # | Klic | Rezultat |
+|---|---|---|
+| 1 | vir `popravi://data-model` | omejitve polj in statusi |
+| 2 | `list_categories` | 5 kategorij, agent izbere "Vodovodna dela" |
+| 3 | `create_job_request` (`category_id`, `title: "Pušča kuhinjska pipa"`, opis, `Maribor`, `2000`, `address_line`, `budget_min: 0`, `budget_max: 80`, `preferred_from: 2026-12-07`, `preferred_to: 2026-12-13`) | povpraševanje `ba54…`, status `OPEN` |
 
-1. `list_categories` → najde `id` kategorije "Vodovodna dela",
-2. `create_job_request` z `category_id`, naslovom, opisom, krajem, poštno številko in `budget_max: 80` → povpraševanje v statusu `OPEN`,
-3. pozneje `list_my_jobs` → povpraševanje je `QUOTED`, 1 ponudba,
-4. `get_job_quotes` → "Marko Kovač s.p., 65 €, 1,5 h, ocena 4,5 (2 deli)",
-5. po potrditvi uporabnika `accept_quote` → povpraševanje `ACCEPTED`.
+Agent je odgovoril s povzetkom in sam opozoril, kaj je izbral sam (kategorija, termin "naslednji teden" kot pon.–ned.) ter da je sprejem ponudbe nepovraten.
 
-Celoten zapis seje z agentom je v opisu pull requesta.
+Nato je mojster prek aplikacije poslal ponudbo (65 €, začetek 8. 12.).
+
+**Seja 2:** *"Ali je za moje povpraševanje za puščajočo pipo že prišla kakšna ponudba? Če je najcenejša pod 80 € in se lahko začne naslednji teden, jo sprejmi, sicer mi samo povej, kaj je prišlo."*
+
+| # | Klic | Rezultat |
+|---|---|---|
+| 1 | `list_my_jobs` | "Pušča kuhinjska pipa", `QUOTED`, 1 ponudba |
+| 2 | `get_job_quotes` (`job_id: ba54…`, `sort: price`) | Marko Kovač s.p., 65 €, 1,5 h, začetek 2026-12-08, `PENDING` |
+| 3 | `accept_quote` (`quote_id: 58f4…`) | ponudba `ACCEPTED`, povpraševanje `ACCEPTED` |
+
+Agent je pred klicem `accept_quote` preveril oba pogoja (65 € < 80 €, 8. 12. je naslednji teden) in v odgovoru povzel mojstra, ceno in začetek.
 
 ## Razvoj
 
