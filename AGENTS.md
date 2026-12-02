@@ -34,7 +34,7 @@ Besedila in napake so v slovenščini, imena v kodi v angleščini.
 ## Konvencije
 
 - Poimenovanje: strani `XxxPage.tsx`, komponente `PascalCase.tsx`, DTO-ji `XxxDto` / `XxxInput`, Rust funkcije `snake_case`, API testi `usNN_opis`, frontend testi `describe('US-NN ...')`. Poti URL in besedila so v slovenščini (`/povprasevanja`), API poti v angleščini (`/job-requests`).
-- Handler samo pokliče funkcijo v `service`. Napake so `AppError`, tuj vir vrne 404.
+- Handler samo pokliče funkcijo v `service`. Napake so `AppError`: vir ne obstaja 404, tuj vir 403 (kot `jobs::access`).
 - Status dela spreminjaj samo prek `workflow.rs`, ker tam so pravila in zapis v zgodovino.
 - Frontend kliče API samo prek `api<T>()` s TanStack Query, obrazci imajo zod shemo v `lib/forms.ts`.
 - Delo v veji `feature/...`, v `main` samo prek PR. Commit: `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`.
