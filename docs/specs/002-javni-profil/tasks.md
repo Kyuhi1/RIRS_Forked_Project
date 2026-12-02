@@ -18,7 +18,7 @@ Plan: [plan.md](plan.md). Po vsaki nalogi: lint in testi za spremenjeni del, odk
 
 ## Zaključek
 
-- [ ] **T5 Preverjanje in PR.** Celoten lint, testi in build (frontend in backend). Ročni preizkus v brskalniku (profil brez prijave, ocene, povezava iz ponudbe). Posodobitev `docs/07-pregled-projekta.md` (F9 narejeno). Push in PR (skill `create-pr`).
+- [x] **T5 Preverjanje in PR.** Celoten lint, testi in build (frontend in backend). Ročni preizkus v brskalniku (profil brez prijave, ocene, povezava iz ponudbe). Posodobitev `docs/07-pregled-projekta.md` (F9 narejeno). Push in PR (skill `create-pr`).
 
 ## Pokritost kriterijev
 
