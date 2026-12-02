@@ -16,7 +16,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mcp-server/package-lock.json
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: backend
@@ -24,6 +26,10 @@ jobs:
           npm ci
           npm run lint
         working-directory: frontend
+      - run: |
+          npm ci
+          npm run lint
+        working-directory: mcp-server
       - run: |
           cargo fmt --all -- --check
           cargo clippy --workspace --all-targets -- -D warnings
@@ -38,7 +44,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mcp-server/package-lock.json
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: backend
@@ -48,6 +56,10 @@ jobs:
         working-directory: frontend
         env:
           VITE_API_URL: ${{ vars.API_URL }}
+      - run: |
+          npm ci
+          npm run build
+        working-directory: mcp-server
       - run: cargo build --release -p api
         working-directory: backend
       - uses: actions/upload-artifact@v4
@@ -82,7 +94,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mcp-server/package-lock.json
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: backend
@@ -91,6 +105,10 @@ jobs:
           npm ci
           npx vitest run --coverage
         working-directory: frontend
+      - run: |
+          npm ci
+          npm test
+        working-directory: mcp-server
       - run: |
           rustup component add llvm-tools-preview
           cargo llvm-cov --workspace --html
