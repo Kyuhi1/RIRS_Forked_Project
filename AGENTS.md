@@ -13,6 +13,7 @@ Besedila in napake so v slovenščini, imena v kodi v angleščini.
 | testi | `npm test` | `TEST_DATABASE_URL=postgres://popravi:popravi@localhost:55432/postgres cargo test --workspace` |
 
 - Testna baza: `docker start popravi-test-db || docker run -d --name popravi-test-db -e POSTGRES_USER=popravi -e POSTGRES_PASSWORD=popravi -p 55432:5432 postgres:18`
+- MCP strežnik (`mcp-server/`): `npm ci`, `npm run build`, lint `npm run lint`, testi `npm test`.
 - Razvojna baza: `docker compose up -d db`. Cela aplikacija: `docker compose up --build`.
 - Če `cargo` ni najden: `export PATH=/opt/homebrew/opt/rustup/bin:$PATH`.
 
@@ -22,6 +23,7 @@ Besedila in napake so v slovenščini, imena v kodi v angleščini.
 - `backend/service/` poslovna logika, `workflow.rs` = pravila statusov dela
 - `backend/entity/` modeli, `backend/migration/` migracije
 - `frontend/src/pages/` strani, `components/` komponente, `lib/` API klic, tipi, zod sheme, `test/` testi
+- `mcp-server/` MCP strežnik za uporabo aplikacije (TypeScript), opis v `mcp-server/README.md`
 - `docs/` dokumentacija, `docs/specs/` specifikacije novih funkcionalnosti
 
 ## Dokumentacija
@@ -60,3 +62,4 @@ Sam poženi lint in teste za spremenjeni del in napiši rezultat. Če se izpiše
 - Agent sme commitati, pushati feature vejo in odpreti PR. Push v `main`, `gh pr merge`, `gh pr review` in `gh api` so blokirani, ker odobritev in združitev PR opravi uporabnik.
 - Hook `format.sh` po urejanju požene `rustfmt` ali `eslint --fix`.
 - MCP `postgres` bere lokalno bazo (samo branje), naslov je v okoljski spremenljivki `POPRAVI_MCP_DATABASE_URL`.
+- MCP `popravi` uporablja aplikacijo prek API kot stranka (račun agenta iz `POPRAVI_AGENT_EMAIL` in `POPRAVI_AGENT_PASSWORD`). Uporabi ga, ko moraš preveriti delovanje v aplikaciji. `accept_quote` je nepovraten, pred klicem vprašaj uporabnika.
