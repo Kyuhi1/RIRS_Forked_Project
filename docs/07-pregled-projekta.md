@@ -5,10 +5,10 @@ Popravi.si je spletna aplikacija, kjer stranka objavi povpraševanje za manjše 
 
 | | |
 |---|---|
-| **Obseg** | MVP je narejen v celoti: 6 od 14 funkcionalnosti |
+| **Obseg** | MVP je narejen v celoti: 7 od 14 funkcionalnosti |
 | **Zgradba** | baza PostgreSQL, backend v Rustu (Axum, SeaORM), frontend v Reactu |
 | **Zagon** | Docker Compose |
-| **Testi** | frontend: 18 testov, lint in build uspešni; backend: unit in integracijski testi |
+| **Testi** | frontend: 24 testov, lint in build uspešni; backend: 16 unit in 11 API testov |
 
 ## 1.2 Implementirane funkcionalnosti
 
@@ -20,13 +20,13 @@ Popravi.si je spletna aplikacija, kjer stranka objavi povpraševanje za manjše 
 | F4 Oddaja, urejanje in umik ponudbe | US-04 | ✓ narejeno |
 | F5 Primerjava in sprejem ponudbe | US-05 | ✓ narejeno |
 | F6 Spremljanje statusa dela | US-06 | ✓ narejeno |
+| F7 Ocena izvajalca | US-07 | ✓ narejeno ([spec 001](specs/001-ocena-izvajalca/spec.md)) |
 
 
 ## 1.3 Manjkajoče funkcionalnosti
 
 | Funkcionalnost | Zgodba |
 |---|---|
-| F7 Ocena izvajalca | US-07 |
 | F8 Preverjanje izvajalcev | US-08 |
 | F9 Javni profil izvajalca | US-09 |
 | F10 Urejanje kategorij | US-10 |
@@ -36,7 +36,7 @@ Popravi.si je spletna aplikacija, kjer stranka objavi povpraševanje za manjše 
 | F14 Iskanje izvajalcev | US-14 |
 
 ## 1.4 Izpolnjeni sprejemni kriteriji
-Vseh **30 od 30** kriterijev je izpolnjenih.
+Vseh **35 od 35** kriterijev je izpolnjenih.
 
 | Zgodba | Kriteriji | Kaj je pokrito |
 |---|---|---|
@@ -46,3 +46,4 @@ Vseh **30 od 30** kriterijev je izpolnjenih.
 | US-04 | 5 od 5 | samo preverjen izvajalec, meje vrednosti, ena ponudba na povpraševanje |
 | US-05 | 5 od 5 | stranka vidi samo svoje ponudbe, potrditev, sprejem v eni transakciji |
 | US-06 | 5 od 5 | prehode dela samo pravi izvajalec, 409 pri neveljavnem prehodu, zgodovina, preklic z razlogom |
+| US-07 | 5 od 5 | ocena samo za zaključeno delo lastnika, 1–5 in komentar do 1000 znakov, ena ocena na delo, preračun `avg_rating` in `completed_jobs`, popravek 7 dni |

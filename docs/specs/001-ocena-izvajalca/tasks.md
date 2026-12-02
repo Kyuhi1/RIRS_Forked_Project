@@ -24,7 +24,7 @@ Plan: [plan.md](plan.md). Po vsaki nalogi: lint in testi za spremenjeni del, odk
 
 ## Zaključek
 
-- [ ] **T8 Preverjanje in PR.** Celoten lint, testi in build (frontend in backend). Ročni preizkus v brskalniku z demo računi (oddaja, popravek, prikaz pri izvajalcu). Posodobitev `docs/07-pregled-projekta.md` (F7 narejeno). Push in PR (skill `create-pr`).
+- [x] **T8 Preverjanje in PR.** Celoten lint, testi in build (frontend in backend). Ročni preizkus v brskalniku z demo računi (oddaja, popravek, prikaz pri izvajalcu). Posodobitev `docs/07-pregled-projekta.md` (F7 narejeno). Push in PR (skill `create-pr`).
 
 ## Pokritost kriterijev
 
