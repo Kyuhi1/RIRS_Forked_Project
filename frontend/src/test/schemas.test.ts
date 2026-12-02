@@ -1,5 +1,6 @@
 import { jobSchema } from '../pages/NewJobPage'
 import { quoteSchema } from '../components/QuoteForm'
+import { reviewSchema } from '../components/ReviewForm'
 
 const job = {
   category_id: 'c1',
@@ -36,5 +37,20 @@ describe('US-04 obrazec za ponudbo', () => {
     expect(quoteSchema.safeParse({ ...ok, estimated_hours: '0.4' }).success).toBe(false)
     expect(quoteSchema.safeParse({ ...ok, estimated_hours: '201' }).success).toBe(false)
     expect(quoteSchema.safeParse({ ...ok, earliest_start: '2000-01-01' }).success).toBe(false)
+  })
+})
+
+describe('US-07 obrazec za oceno', () => {
+  it('ocena je celo število od 1 do 5', () => {
+    expect(reviewSchema.safeParse({ rating: '1' }).success).toBe(true)
+    expect(reviewSchema.safeParse({ rating: '5', comment: '' }).success).toBe(true)
+    for (const bad of [undefined, '0', '6', '4.5']) {
+      expect(reviewSchema.safeParse({ rating: bad }).success).toBe(false)
+    }
+  })
+  it('komentar ima največ 1000 znakov', () => {
+    expect(reviewSchema.safeParse({ rating: '4', comment: 'č'.repeat(1000) }).success).toBe(true)
+    expect(reviewSchema.safeParse({ rating: '4', comment: 'č'.repeat(1001) }).success).toBe(false)
+    expect(reviewSchema.safeParse({ rating: '4', comment: `  ${'a'.repeat(1000)}  ` }).success).toBe(true)
   })
 })
