@@ -65,6 +65,38 @@ async fn post_job(s: &TestServer, token: &str, cat: &str) -> Value {
     r.json()
 }
 
+/// Walks a new job to the given status (ACCEPTED, IN_PROGRESS or COMPLETED) with the demo customer and the verified provider.
+async fn job_in_status(s: &TestServer, customer: &str, provider: &str, status: &str) -> String {
+    let cat = category(s, "vodovodna-dela").await;
+    let id = post_job(s, customer, &cat).await["id"].as_str().unwrap().to_string();
+    let quote: Value = s
+        .post(&format!("/api/v1/job-requests/{id}/quotes"))
+        .add_header("Authorization", provider)
+        .json(&json!({"price": 60, "estimated_hours": 1, "earliest_start": tomorrow()}))
+        .await
+        .json();
+    s.post(&format!("/api/v1/quotes/{}/accept", quote["id"].as_str().unwrap()))
+        .add_header("Authorization", customer)
+        .await
+        .assert_status_ok();
+    for next in ["IN_PROGRESS", "COMPLETED"] {
+        if status == "ACCEPTED" || (status == "IN_PROGRESS" && next == "COMPLETED") {
+            break;
+        }
+        s.post(&format!("/api/v1/job-requests/{id}/status"))
+            .add_header("Authorization", provider)
+            .json(&json!({"status": next}))
+            .await
+            .assert_status_ok();
+    }
+    id
+}
+
+async fn provider_stats(s: &TestServer, provider: &str) -> (f64, i64) {
+    let p: Value = s.get("/api/v1/providers/me").add_header("Authorization", provider).await.json();
+    (p["avg_rating"].as_f64().unwrap(), p["completed_jobs"].as_i64().unwrap())
+}
+
 #[tokio::test]
 async fn us01_register_and_login() {
     let Some((s, db)) = setup().await else { return };
@@ -485,4 +517,19 @@ async fn us05_sort_and_us04_date_round_trip() {
         .await
         .json();
     assert_eq!(d["active_quote_count"], 2);
+}
+
+#[tokio::test]
+async fn us07_completed_jobs_on_complete() {
+    let Some((s, _db)) = setup().await else { return };
+    let customer = login(&s, "stranka@popravi.test", "demogeslo").await;
+    let provider = login(&s, "mojster@popravi.test", "demogeslo").await;
+    job_in_status(&s, &customer, &provider, "IN_PROGRESS").await;
+    assert_eq!(provider_stats(&s, &provider).await, (0.0, 0), "delo v teku se ne šteje");
+    job_in_status(&s, &customer, &provider, "COMPLETED").await;
+    assert_eq!(
+        provider_stats(&s, &provider).await,
+        (0.0, 1),
+        "zaključeno neocenjeno delo se šteje, povprečje ostane 0"
+    );
 }

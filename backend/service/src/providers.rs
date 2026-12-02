@@ -1,8 +1,8 @@
 use crate::error::{AppError, AppResult};
 use entity::{provider_category, provider_profile, service_category, user, UserRole, VerificationStatus};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue::Set, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, ModelTrait, QueryFilter,
-    TransactionTrait,
+    ActiveModelTrait, ActiveValue::Set, ColumnTrait, ConnectionTrait, DatabaseConnection, DbBackend, EntityTrait, ModelTrait, QueryFilter,
+    Statement, TransactionTrait,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -128,4 +128,20 @@ pub async fn update_mine(db: &DatabaseConnection, u: &user::Model, input: Provid
     let dto = to_dto(&txn, p).await?;
     txn.commit().await?;
     Ok(dto)
+}
+
+/// Recalculates avg_rating (visible reviews, 2 decimals) and completed_jobs (jobs in COMPLETED or REVIEWED).
+/// Call after a job is completed and after a review is created or changed, see spec 001 rules 7 and 8.
+pub async fn recompute_stats<C: ConnectionTrait>(db: &C, provider_id: Uuid) -> AppResult<()> {
+    db.execute(Statement::from_sql_and_values(
+        DbBackend::Postgres,
+        r#"UPDATE provider_profiles p SET
+            avg_rating = COALESCE((SELECT ROUND(AVG(r.rating), 2) FROM reviews r WHERE r.provider_id = p.id AND NOT r.is_hidden), 0),
+            completed_jobs = (SELECT COUNT(*) FROM job_requests j JOIN quotes q ON q.id = j.accepted_quote_id
+                              WHERE q.provider_id = p.id AND j.status IN ('COMPLETED', 'REVIEWED'))
+        WHERE p.id = $1"#,
+        [provider_id.into()],
+    ))
+    .await?;
+    Ok(())
 }

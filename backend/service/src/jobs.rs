@@ -470,6 +470,15 @@ pub async fn change_status(db: &DatabaseConnection, u: &user::Model, job_id: Uui
         return Err(AppError::field("note", "Razlog mora imeti vsaj 10 znakov."));
     }
     let job = workflow::apply(&txn, a.job, input.status, actor, u.id, note, None).await?;
+    if job.status == JobStatus::Completed {
+        // spec 001 rule 8: a finished job counts in completed_jobs even before it is reviewed
+        if let Some(q) = quote::Entity::find_by_id(job.accepted_quote_id.unwrap_or_default())
+            .one(&txn)
+            .await?
+        {
+            crate::providers::recompute_stats(&txn, q.provider_id).await?;
+        }
+    }
     if job.status == JobStatus::Cancelled {
         quote::Entity::update_many()
             .col_expr(quote::Column::Status, QuoteStatus::Rejected.as_enum())
