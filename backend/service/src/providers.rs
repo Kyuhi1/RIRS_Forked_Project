@@ -1,8 +1,9 @@
 use crate::error::{AppError, AppResult};
-use entity::{provider_category, provider_profile, service_category, user, UserRole, VerificationStatus};
+use chrono::{DateTime, FixedOffset};
+use entity::{provider_category, provider_profile, review, service_category, user, UserRole, VerificationStatus};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue::Set, ColumnTrait, ConnectionTrait, DatabaseConnection, DbBackend, EntityTrait, ModelTrait, QueryFilter,
-    Statement, TransactionTrait,
+    ActiveModelTrait, ActiveValue::Set, ColumnTrait, ConnectionTrait, DatabaseConnection, DbBackend, EntityTrait, ModelTrait,
+    PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Statement, TransactionTrait,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -43,6 +44,36 @@ pub struct PublicProviderDto {
     pub category_names: Vec<String>,
     pub avg_rating: f64,
     pub completed_jobs: i32,
+}
+
+pub const REVIEWS_PAGE_SIZE: u64 = 10;
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PublicReviewDto {
+    pub id: Uuid,
+    pub rating: i16,
+    pub comment: Option<String>,
+    pub created_at: DateTime<FixedOffset>,
+    /// first name and initial of the surname, e.g. "Ana N."
+    pub customer_name: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PublicReviewPage {
+    pub items: Vec<PublicReviewDto>,
+    pub page: u64,
+    pub page_size: u64,
+    pub total: u64,
+}
+
+/// "Ana Novak" becomes "Ana N.", only the first name stays as it is (spec 002, rule 5).
+pub fn short_name(full_name: &str) -> String {
+    let mut parts = full_name.split_whitespace();
+    let first = parts.next().unwrap_or_default();
+    match parts.last().and_then(|l| l.chars().next()) {
+        Some(c) => format!("{first} {c}."),
+        None => first.to_string(),
+    }
 }
 
 pub fn valid_postal_code(p: &str) -> bool {
@@ -102,6 +133,47 @@ pub async fn get_public(db: &DatabaseConnection, id: Uuid) -> AppResult<PublicPr
         category_names: cats.into_iter().map(|c| c.name).collect(),
         avg_rating: crate::f(p.avg_rating),
         completed_jobs: p.completed_jobs,
+    })
+}
+
+/// Visible reviews of a public profile, newest first, 10 per page (spec 002, rules 4 and 5).
+pub async fn public_reviews(db: &DatabaseConnection, id: Uuid, page: u64) -> AppResult<PublicReviewPage> {
+    let p = public_profile(db, id).await?;
+    let page = page.max(1);
+    let q = review::Entity::find()
+        .filter(review::Column::ProviderId.eq(p.id))
+        .filter(review::Column::IsHidden.eq(false));
+    let total = q.clone().count(db).await?;
+    let rows = q
+        .order_by_desc(review::Column::CreatedAt)
+        .order_by_asc(review::Column::Id)
+        .offset((page - 1) * REVIEWS_PAGE_SIZE)
+        .limit(REVIEWS_PAGE_SIZE)
+        .all(db)
+        .await?;
+    let customers = user::Entity::find()
+        .filter(user::Column::Id.is_in(rows.iter().map(|r| r.customer_id)))
+        .all(db)
+        .await?;
+    let items = rows
+        .into_iter()
+        .map(|r| PublicReviewDto {
+            customer_name: customers
+                .iter()
+                .find(|u| u.id == r.customer_id)
+                .map(|u| short_name(&u.full_name))
+                .unwrap_or_default(),
+            id: r.id,
+            rating: r.rating,
+            comment: r.comment,
+            created_at: r.created_at,
+        })
+        .collect();
+    Ok(PublicReviewPage {
+        items,
+        page,
+        page_size: REVIEWS_PAGE_SIZE,
+        total,
     })
 }
 
@@ -184,4 +256,18 @@ pub async fn recompute_stats<C: ConnectionTrait>(db: &C, provider_id: Uuid) -> A
     ))
     .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn short_name_is_first_name_and_initial() {
+        assert_eq!(short_name("Ana Novak"), "Ana N.");
+        assert_eq!(short_name("Ana"), "Ana");
+        assert_eq!(short_name("  Ana  Marija   Novak "), "Ana N.");
+        assert_eq!(short_name("Žan Čeh"), "Žan Č.");
+        assert_eq!(short_name(""), "");
+    }
 }

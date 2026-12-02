@@ -799,3 +799,63 @@ async fn us09_public_profile() {
     .unwrap();
     s.get(&format!("/api/v1/providers/{verified}")).await.assert_status_not_found();
 }
+
+#[tokio::test]
+async fn us09_public_reviews() {
+    let Some((s, db)) = setup().await else { return };
+    let customer = login(&s, "stranka@popravi.test", "demogeslo").await;
+    let provider = login(&s, "mojster@popravi.test", "demogeslo").await;
+    let id = profile_id(&s, &provider).await;
+    // 12 reviews, "ocena 0" is the oldest; the newest one ("ocena 11") is then hidden
+    for i in 0..12 {
+        let job = job_in_status(&s, &customer, &provider, "COMPLETED").await;
+        post_review(&s, &customer, &job, json!({"rating": i % 5 + 1, "comment": format!("ocena {i}")}))
+            .await
+            .assert_status(axum::http::StatusCode::CREATED);
+        db.execute_unprepared(&format!(
+            "UPDATE reviews SET created_at = now() - interval '{} minutes' WHERE job_request_id = '{job}'",
+            60 - i
+        ))
+        .await
+        .unwrap();
+    }
+    db.execute_unprepared("UPDATE reviews SET is_hidden = true WHERE comment = 'ocena 11'")
+        .await
+        .unwrap();
+
+    let get = |page: &str| s.get(&format!("/api/v1/providers/{id}/reviews{page}"));
+    let comments = |p: &Value| -> Vec<String> {
+        p["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["comment"].as_str().unwrap().to_string())
+            .collect()
+    };
+
+    // AC2: newest first, 10 per page, hidden one is not shown and not counted
+    let p1: Value = get("").await.json();
+    assert_eq!(p1["total"], 11);
+    assert_eq!(p1["page"], 1);
+    assert_eq!(p1["page_size"], 10);
+    assert_eq!(comments(&p1), (1..=10).rev().map(|i| format!("ocena {i}")).collect::<Vec<_>>());
+    let r = &p1["items"][0];
+    assert_eq!(r["customer_name"], "Ana N.");
+    assert_eq!(r["rating"], 1); // "ocena 10" got rating 10 % 5 + 1
+    assert!(r.get("customer_id").is_none() && r.get("email").is_none());
+
+    let p2: Value = get("?page=2").await.json();
+    assert_eq!(comments(&p2), vec!["ocena 0"]);
+    let p0: Value = get("?page=0").await.json();
+    assert_eq!(p0["page"], 1);
+    assert_eq!(comments(&p0), comments(&p1));
+    let p99: Value = get("?page=99").await.json();
+    assert!(p99["items"].as_array().unwrap().is_empty());
+    assert_eq!(p99["total"], 11);
+
+    // the same 404 rule as the profile
+    let pending = profile_id(&s, &login(&s, "novi.mojster@popravi.test", "demogeslo").await).await;
+    s.get(&format!("/api/v1/providers/{pending}/reviews"))
+        .await
+        .assert_status_not_found();
+}

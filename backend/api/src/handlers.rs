@@ -9,7 +9,7 @@ use service::{
     auth::{self, LoginInput, LoginResponse, RegisterInput, UserDto},
     categories::{self, CategoryDto},
     jobs::{self, CreateJobInput, HistoryDto, JobDto, JobListItem, MatchingPage, StatusInput},
-    providers::{self, ProviderProfileDto, ProviderProfileInput, PublicProviderDto},
+    providers::{self, ProviderProfileDto, ProviderProfileInput, PublicProviderDto, PublicReviewPage},
     quotes::{self, MyQuoteItem, QuoteDto, QuoteInput, QuoteSort},
     reviews::{self, ReviewDto, ReviewInput},
 };
@@ -39,6 +39,15 @@ pub async fn categories(State(s): State<AppState>) -> ApiResult<Json<Vec<Categor
 #[utoipa::path(get, path = "/api/v1/providers/{id}", responses((status = 200, body = PublicProviderDto), (status = 404)))]
 pub async fn public_provider(State(s): State<AppState>, Path(id): Path<Uuid>) -> ApiResult<Json<PublicProviderDto>> {
     Ok(Json(providers::get_public(&s.db, id).await?))
+}
+
+#[utoipa::path(get, path = "/api/v1/providers/{id}/reviews", params(PageQuery), responses((status = 200, body = PublicReviewPage), (status = 404)))]
+pub async fn public_provider_reviews(
+    State(s): State<AppState>,
+    Path(id): Path<Uuid>,
+    Query(q): Query<PageQuery>,
+) -> ApiResult<Json<PublicReviewPage>> {
+    Ok(Json(providers::public_reviews(&s.db, id, q.page.unwrap_or(1)).await?))
 }
 
 #[utoipa::path(get, path = "/api/v1/providers/me", security(("bearer" = [])), responses((status = 200, body = ProviderProfileDto)))]
