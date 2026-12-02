@@ -19,7 +19,7 @@ Plan: [plan.md](plan.md). Po vsaki nalogi: lint in testi za spremenjeni del, odk
 
 - [x] **T6 Tip in obrazec.** `Review` v `lib/types.ts`, `components/ReviewForm.tsx` z izvoženim `reviewSchema`.
   Test: `reviewSchema` v `schemas.test.ts` (1–5, največ 1000 znakov). (AC2)
-- [ ] **T7 Prikaz in urejanje na strani dela.** `components/ReviewCard.tsx`, vključitev v `JobPage.tsx` (obrazec pri `COMPLETED`, kartica pri `REVIEWED`, "Uredi" glede na `can_edit`).
+- [x] **T7 Prikaz in urejanje na strani dela.** `components/ReviewCard.tsx`, vključitev v `JobPage.tsx` (obrazec pri `COMPLETED`, kartica pri `REVIEWED`, "Uredi" glede na `can_edit`).
   Test: `review.test.tsx` (obrazec pošlje `rating` in `comment`, napaka strežnika pri polju, "Uredi" samo pri `can_edit`). (AC1, AC2, AC5)
 
 ## Zaključek
