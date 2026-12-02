@@ -13,7 +13,7 @@ Plan: [plan.md](plan.md). Po vsaki nalogi: lint in testi za spremenjeni del, odk
 
 - [x] **T3 Stran javnega profila.** Tipi v `lib/types.ts`, `pages/ProviderPublicPage.tsx` na `/mojstri/:id` brez `RequireRole`, straničenje ocen, "Izvajalec še nima ocen.", "Profil ne obstaja." pri 404.
   Test: `provider-public.test.tsx` (polja in povprečje na 1 decimalko, prazen seznam, gumb "Naslednja" pri `total > 10`, 404). (AC1, AC2, AC3)
-- [ ] **T4 Povezava "Profil".** V `QuotesTable.tsx` povezava na `/mojstri/{provider_id}` (WF-04).
+- [x] **T4 Povezava "Profil".** V `QuotesTable.tsx` povezava na `/mojstri/{provider_id}` (WF-04).
   Test: v `pages.test.tsx` (US-05) povezava "Profil" kaže na pravi naslov. (AC1)
 
 ## Zaključek

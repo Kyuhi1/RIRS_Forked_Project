@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { api, ApiError } from '../lib/api'
 import { date, euro, quoteStatusLabel } from '../lib/format'
 import type { Quote } from '../lib/types'
@@ -69,7 +70,13 @@ export default function QuotesTable({ jobId, canAccept, onAccepted, header }: Pr
                   <td className="px-3 py-3">{euro(q.price)}</td>
                   <td className="px-3 py-3">{q.estimated_hours} h</td>
                   <td className="px-3 py-3">{date(q.earliest_start)}</td>
-                  <td className="px-3 py-3">★ {q.provider_avg_rating.toFixed(1).replace('.', ',')} ({q.provider_completed_jobs} del)</td>
+                  <td className="px-3 py-3">
+                    ★ {q.provider_avg_rating.toFixed(1).replace('.', ',')} ({q.provider_completed_jobs} del)
+                    {/* US-09: public profile (WF-04) */}
+                    <Link to={`/mojstri/${q.provider_id}`} className="ml-2 underline" aria-label={`Profil ${q.provider_name}`}>
+                      Profil
+                    </Link>
+                  </td>
                   <td className="px-3 py-3 text-right">
                     {canAccept && q.status === 'PENDING' ? (
                       <button className="btn" onClick={() => setConfirm(q)}>Sprejmi</button>
