@@ -159,3 +159,13 @@ pub async fn create_review(
 ) -> ApiResult<(StatusCode, Json<ReviewDto>)> {
     Ok((StatusCode::CREATED, Json(reviews::create(&s.db, &u, id, input).await?)))
 }
+
+#[utoipa::path(get, path = "/api/v1/job-requests/{id}/review", security(("bearer" = [])),
+    responses((status = 200, body = Option<ReviewDto>), (status = 403), (status = 404)))]
+pub async fn job_review(
+    State(s): State<AppState>,
+    CurrentUser(u): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> ApiResult<Json<Option<ReviewDto>>> {
+    Ok(Json(reviews::get_for_job(&s.db, &u, id).await?))
+}

@@ -627,3 +627,45 @@ async fn us07_review_rules() {
     r.assert_status(axum::http::StatusCode::CREATED);
     assert_eq!(r.json::<Value>()["comment"], Value::Null);
 }
+
+#[tokio::test]
+async fn us07_read_review() {
+    let Some((s, _db)) = setup().await else { return };
+    let customer = login(&s, "stranka@popravi.test", "demogeslo").await;
+    let provider = login(&s, "mojster@popravi.test", "demogeslo").await;
+    let matching = login(&s, "novi.mojster@popravi.test", "demogeslo").await;
+    let admin = login(&s, "admin@popravi.test", "admingeslo").await;
+    let id = job_in_status(&s, &customer, &provider, "COMPLETED").await;
+    let get = |token: String| {
+        let s = &s;
+        let id = id.clone();
+        async move {
+            s.get(&format!("/api/v1/job-requests/{id}/review"))
+                .add_header("Authorization", token)
+                .await
+        }
+    };
+
+    // before the review the answer is null
+    let r = get(customer.clone()).await;
+    r.assert_status_ok();
+    assert_eq!(r.json::<Value>(), Value::Null);
+
+    post_review(&s, &customer, &id, json!({"rating": 4, "comment": "V redu."}))
+        .await
+        .assert_status(axum::http::StatusCode::CREATED);
+    let mine: Value = get(customer.clone()).await.json();
+    assert_eq!((mine["rating"].as_i64(), mine["can_edit"].as_bool()), (Some(4), Some(true)));
+
+    // the reviewed provider and the admin see it but cannot edit
+    for token in [&provider, &admin] {
+        let r: Value = get(token.clone()).await.json();
+        assert_eq!((r["comment"].as_str(), r["can_edit"].as_bool()), (Some("V redu."), Some(false)));
+    }
+    // a provider that only matches the job's category and area does not
+    get(matching.clone()).await.assert_status_forbidden();
+    s.get(&format!("/api/v1/job-requests/{}/review", uuid::Uuid::new_v4()))
+        .add_header("Authorization", &customer)
+        .await
+        .assert_status_not_found();
+}

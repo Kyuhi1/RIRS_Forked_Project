@@ -2,7 +2,7 @@
 use crate::error::{AppError, AppResult};
 use crate::workflow::{self, Actor};
 use chrono::{DateTime, Duration, FixedOffset, Utc};
-use entity::{quote, review, user, JobStatus};
+use entity::{quote, review, user, JobStatus, UserRole};
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, TransactionTrait};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -110,6 +110,20 @@ pub async fn create(db: &DatabaseConnection, u: &user::Model, job_id: Uuid, inpu
     crate::providers::recompute_stats(&txn, accepted.provider_id).await?;
     txn.commit().await?;
     Ok(to_dto(r, u.id, now))
+}
+
+/// The review of a job, or None before it is given. Only the customer, the reviewed provider and the admin see it.
+pub async fn get_for_job(db: &DatabaseConnection, u: &user::Model, job_id: Uuid) -> AppResult<Option<ReviewDto>> {
+    let a = crate::jobs::access(db, u, job_id, false).await?;
+    // access() also lets in providers that only match the job, they must not see the review
+    if !(a.is_owner || a.is_accepted_provider(u) || u.role == UserRole::Admin) {
+        return Err(AppError::forbidden("Do ocene tega dela nimate dostopa."));
+    }
+    let r = review::Entity::find()
+        .filter(review::Column::JobRequestId.eq(job_id))
+        .one(db)
+        .await?;
+    Ok(r.map(|r| to_dto(r, u.id, Utc::now())))
 }
 
 #[cfg(test)]
