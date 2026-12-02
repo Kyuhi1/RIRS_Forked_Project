@@ -38,7 +38,8 @@ Besedila in napake so v slovenščini, imena v kodi v angleščini.
 - Status dela spreminjaj samo prek `workflow.rs`, ker tam so pravila in zapis v zgodovino.
 - Frontend kliče API samo prek `api<T>()` s TanStack Query, obrazci imajo zod shemo v `lib/forms.ts`.
 - Delo v veji `feature/...`, v `main` samo prek PR. Commit: `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`.
-- Postopki so v skillih: `spec-flow`, `add-api-endpoint`, `add-frontend-page`, `write-tests`, `write-adr`.
+- GitHub: po vsaki končani nalogi commit, na koncu push in PR z `gh` (skill `create-pr`). PR odobri in združi samo uporabnik.
+- Postopki so v skillih: `spec-flow`, `add-api-endpoint`, `add-frontend-page`, `write-tests`, `write-adr`, `create-pr`.
 
 ## Pred oddajo
 
@@ -56,6 +57,6 @@ Sam poženi lint in teste za spremenjeni del in napiši rezultat. Če se izpiše
 
 - `.env`, ključi in `frontend/.vercel/` so zaprti za branje.
 - Hook `guard-bash.sh` blokira `rm -rf`, `git push --force`, `git reset --hard`, `docker compose down -v` in `sudo`.
-- Pred `git push` in `gh pr create` agent vpraša.
+- Agent sme commitati, pushati feature vejo in odpreti PR. Push v `main`, `gh pr merge`, `gh pr review` in `gh api` so blokirani, ker odobritev in združitev PR opravi uporabnik.
 - Hook `format.sh` po urejanju požene `rustfmt` ali `eslint --fix`.
 - MCP `postgres` bere lokalno bazo (samo branje), naslov je v okoljski spremenljivki `POPRAVI_MCP_DATABASE_URL`.

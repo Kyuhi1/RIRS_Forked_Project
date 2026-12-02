@@ -12,4 +12,5 @@ Mapa: `docs/specs/NNN-ime/` (naslednja številka, npr. `001-ocena-izvajalca`). E
    Vrednosti, ki jih ni v zgodbi, ne izmisli: zapiši jih kot odprto vprašanje in vprašaj uporabnika.
 2. **plan.md** (kako): spremembe po slojih (migracija, entity, service, api, frontend), nove končne točke, katere skille boš uporabil, tveganja. Preden ga napišeš, preveri obstoječo kodo in shemo (MCP `postgres`).
 3. **tasks.md**: kratke naloge s potrditvenimi polji `- [ ]`, vsaka s testom, v vrstnem redu izvedbe. Vsak sprejemni kriterij mora biti pokrit z nalogo.
-4. **Implementacija:** naloge po vrsti, po vsaki odkljukaj `- [x]` in poženi lint in teste.
+4. **Implementacija:** naloge po vrsti, po vsaki odkljukaj `- [x]`, poženi lint in teste in commitaj (skill `create-pr`).
+5. **PR:** ko so vse naloge končane, pushaj in odpri PR (skill `create-pr`). PR odobri uporabnik.

@@ -21,12 +21,17 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git switch:*)",
-      "mcp__postgres"
-    ],
-    "ask": [
+      "mcp__postgres",
       "Bash(git push:*)",
       "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)"
+    ],
+    "ask": [
       "Edit(./backend/migration/**)",
       "Edit(./.github/workflows/**)",
       "Edit(./docker-compose.yml)",
@@ -59,7 +64,12 @@
       "Bash(docker compose down -v:*)",
       "Bash(sudo:*)",
       "Bash(curl:*)",
-      "Bash(wget:*)"
+      "Bash(wget:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh api:*)"
     ]
   },
   "enabledMcpjsonServers": [

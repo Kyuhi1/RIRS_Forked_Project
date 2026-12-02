@@ -18,4 +18,11 @@ if echo "$cmd" | grep -Eq 'git[[:space:]]+push.*(--force|[[:space:]]-f\b|--force
 if echo "$cmd" | grep -Eq 'git[[:space:]]+(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f|checkout[[:space:]]+--[[:space:]]+\.|branch[[:space:]]+-D)'; then block "destruktiven git ukaz"; fi
 if echo "$cmd" | grep -Eq 'docker([[:space:]]+|-)compose.*down.*(-v|--volumes)|docker[[:space:]]+volume[[:space:]]+(rm|prune)'; then block "brisanje Docker volumna z bazo"; fi
 if echo "$cmd" | grep -Eq '(^|[;&|[:space:]])sudo[[:space:]]'; then block "sudo"; fi
+
+# GitHub: the agent may commit, push a feature branch and open a PR, but only the user approves and merges
+if echo "$cmd" | grep -Eq 'git[[:space:]]+push.*([[:space:]:]|^)(main|master)([[:space:]]|$)'; then block "push v main (main je zaščiten, sprememba gre prek PR)"; fi
+if echo "$cmd" | grep -Eq 'git[[:space:]]+push' && [ "$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null)" = "main" ]; then block "push z veje main (najprej ustvari feature vejo)"; fi
+# the repo is a GitHub fork, without --repo gh would open the PR in the other team's upstream repo
+if echo "$cmd" | grep -Eq 'gh[[:space:]]+pr[[:space:]]+create' && ! echo "$cmd" | grep -q -- '--repo Kyuhi1/RIRS_Forked_Project'; then block "gh pr create brez --repo Kyuhi1/RIRS_Forked_Project (repozitorij je fork)"; fi
+if echo "$cmd" | grep -Eq 'gh[[:space:]]+(pr[[:space:]]+(merge|review)|api)'; then block "odobritev ali združitev PR (to naredi uporabnik)"; fi
 exit 0
