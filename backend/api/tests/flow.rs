@@ -669,3 +669,88 @@ async fn us07_read_review() {
         .await
         .assert_status_not_found();
 }
+
+async fn put_review(s: &TestServer, token: &str, review_id: &str, body: Value) -> axum_test::TestResponse {
+    s.put(&format!("/api/v1/reviews/{review_id}"))
+        .add_header("Authorization", token)
+        .json(&body)
+        .await
+}
+
+/// Moves the review's first submit time back, relative to the database clock.
+async fn age_review(db: &DatabaseConnection, review_id: &str, interval: &str) {
+    db.execute_unprepared(&format!(
+        "UPDATE reviews SET created_at = now() - interval '{interval}' WHERE id = '{review_id}'"
+    ))
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn us07_edit_window() {
+    let Some((s, db)) = setup().await else { return };
+    let customer = login(&s, "stranka@popravi.test", "demogeslo").await;
+    let provider = login(&s, "mojster@popravi.test", "demogeslo").await;
+    let id = job_in_status(&s, &customer, &provider, "COMPLETED").await;
+    let review: Value = post_review(&s, &customer, &id, json!({"rating": 2, "comment": "Zamuda."}))
+        .await
+        .json();
+    let rid = review["id"].as_str().unwrap().to_string();
+
+    // AC5: within 7 days the author can change rating and comment, the job stays REVIEWED
+    let r = put_review(&s, &customer, &rid, json!({"rating": 4, "comment": "Zamuda, a dobro delo."})).await;
+    r.assert_status_ok();
+    assert_eq!(
+        (r.json::<Value>()["rating"].as_i64(), r.json::<Value>()["comment"].as_str()),
+        (Some(4), Some("Zamuda, a dobro delo."))
+    );
+    assert_eq!(provider_stats(&s, &provider).await, (4.0, 1), "povprečje se preračuna po popravku");
+    let job: Value = s
+        .get(&format!("/api/v1/job-requests/{id}"))
+        .add_header("Authorization", &customer)
+        .await
+        .json();
+    assert_eq!(job["status"], "REVIEWED");
+
+    // same validation as on submit, only the author, unknown review is 404
+    let r = put_review(&s, &customer, &rid, json!({"rating": 6})).await;
+    r.assert_status_bad_request();
+    assert_eq!(r.json::<Value>()["field"], "rating");
+    put_review(&s, &provider, &rid, json!({"rating": 5}))
+        .await
+        .assert_status_forbidden();
+    put_review(&s, &customer, &uuid::Uuid::new_v4().to_string(), json!({"rating": 5}))
+        .await
+        .assert_status_not_found();
+
+    // 6 days 23 hours after the first submit it still works
+    age_review(&db, &rid, "6 days 23 hours").await;
+    put_review(&s, &customer, &rid, json!({"rating": 5})).await.assert_status_ok();
+
+    // AC5: after 7 days backend returns 403 and can_edit is false
+    age_review(&db, &rid, "7 days").await;
+    let r = put_review(&s, &customer, &rid, json!({"rating": 1})).await;
+    r.assert_status_forbidden();
+    assert_eq!(r.json::<Value>()["message"], "Oceno je mogoče popraviti samo 7 dni po oddaji.");
+    let now: Value = s
+        .get(&format!("/api/v1/job-requests/{id}/review"))
+        .add_header("Authorization", &customer)
+        .await
+        .json();
+    assert_eq!((now["rating"].as_i64(), now["can_edit"].as_bool()), (Some(5), Some(false)));
+}
+
+#[tokio::test]
+async fn us07_avg_rating() {
+    let Some((s, _db)) = setup().await else { return };
+    let customer = login(&s, "stranka@popravi.test", "demogeslo").await;
+    let provider = login(&s, "mojster@popravi.test", "demogeslo").await;
+    for rating in [5, 4, 4] {
+        let id = job_in_status(&s, &customer, &provider, "COMPLETED").await;
+        post_review(&s, &customer, &id, json!({"rating": rating}))
+            .await
+            .assert_status(axum::http::StatusCode::CREATED);
+    }
+    // AC4: (5 + 4 + 4) / 3 = 4.33, rounded to 2 decimals
+    assert_eq!(provider_stats(&s, &provider).await, (4.33, 3));
+}

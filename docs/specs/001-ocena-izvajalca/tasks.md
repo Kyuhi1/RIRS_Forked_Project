@@ -12,7 +12,7 @@ Plan: [plan.md](plan.md). Po vsaki nalogi: lint in testi za spremenjeni del, odk
   Test: `us07_review_flow` in `us07_review_rules`. (AC1, AC2, AC3, AC4)
 - [x] **T4 Branje ocene.** `reviews::get_for_job`, handler `job_review`, pot `GET /job-requests/{id}/review`.
   Test: lastnik in ocenjeni izvajalec dobita oceno, izvajalec, ki se z delom samo ujema, dobi 403, pred oceno je odgovor `null`. (AC1)
-- [ ] **T5 Popravek ocene.** `reviews::update`, handler `update_review`, pot `PUT /reviews/{id}`.
+- [x] **T5 Popravek ocene.** `reviews::update`, handler `update_review`, pot `PUT /reviews/{id}`.
   Test: `us07_edit_window` in `us07_avg_rating`. (AC4, AC5)
 
 ## Frontend

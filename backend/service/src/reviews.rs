@@ -3,7 +3,9 @@ use crate::error::{AppError, AppResult};
 use crate::workflow::{self, Actor};
 use chrono::{DateTime, Duration, FixedOffset, Utc};
 use entity::{quote, review, user, JobStatus, UserRole};
-use sea_orm::{ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, TransactionTrait};
+use sea_orm::{
+    ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QuerySelect, TransactionTrait,
+};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -124,6 +126,32 @@ pub async fn get_for_job(db: &DatabaseConnection, u: &user::Model, job_id: Uuid)
         .one(db)
         .await?;
     Ok(r.map(|r| to_dto(r, u.id, Utc::now())))
+}
+
+/// The author changes rating and comment within 7 days of the first submit. Spec 001 rules 9 to 11.
+pub async fn update(db: &DatabaseConnection, u: &user::Model, review_id: Uuid, input: ReviewInput) -> AppResult<ReviewDto> {
+    let txn = db.begin().await?;
+    let r = review::Entity::find_by_id(review_id)
+        .lock_exclusive()
+        .one(&txn)
+        .await?
+        .ok_or_else(AppError::not_found)?;
+    if r.customer_id != u.id {
+        return Err(AppError::forbidden("Oceno lahko popravi samo stranka, ki jo je oddala."));
+    }
+    let now = Utc::now();
+    if !can_edit(r.created_at, now) {
+        return Err(AppError::forbidden("Oceno je mogoče popraviti samo 7 dni po oddaji."));
+    }
+    let (rating, comment) = validate(&input)?;
+    let provider_id = r.provider_id;
+    let mut am: review::ActiveModel = r.into();
+    am.rating = Set(rating);
+    am.comment = Set(comment);
+    let r = am.update(&txn).await?;
+    crate::providers::recompute_stats(&txn, provider_id).await?;
+    txn.commit().await?;
+    Ok(to_dto(r, u.id, now))
 }
 
 #[cfg(test)]
