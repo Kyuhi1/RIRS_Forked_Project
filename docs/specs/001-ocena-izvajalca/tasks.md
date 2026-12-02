@@ -8,7 +8,7 @@ Plan: [plan.md](plan.md). Po vsaki nalogi: lint in testi za spremenjeni del, odk
   Test: unit testi za `rating` 0, 6, 4.5, 1, 5; komentar 1000/1001 znakov in presledki; `can_edit` pri 6 d 23 h in točno 7 d. (AC2, AC5)
 - [x] **T2 Preračun statistike izvajalca.** `providers::recompute_stats(db, provider_id)` za `avg_rating` in `completed_jobs`. Klic v `jobs::change_status` ob prehodu v `COMPLETED`.
   Test: `us07_completed_jobs_on_complete`. (AC4)
-- [ ] **T3 Oddaja ocene.** `reviews::create`, handler `create_review`, pot `POST /job-requests/{id}/review`, `ApiDoc`.
+- [x] **T3 Oddaja ocene.** `reviews::create`, handler `create_review`, pot `POST /job-requests/{id}/review`, `ApiDoc`.
   Test: `us07_review_flow` in `us07_review_rules`. (AC1, AC2, AC3, AC4)
 - [ ] **T4 Branje ocene.** `reviews::get_for_job`, handler `job_review`, pot `GET /job-requests/{id}/review`.
   Test: lastnik in ocenjeni izvajalec dobita oceno, izvajalec, ki se z delom samo ujema, dobi 403, pred oceno je odgovor `null`. (AC1)

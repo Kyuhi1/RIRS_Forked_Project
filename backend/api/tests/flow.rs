@@ -533,3 +533,97 @@ async fn us07_completed_jobs_on_complete() {
         "zaključeno neocenjeno delo se šteje, povprečje ostane 0"
     );
 }
+
+async fn post_review(s: &TestServer, token: &str, job_id: &str, body: Value) -> axum_test::TestResponse {
+    s.post(&format!("/api/v1/job-requests/{job_id}/review"))
+        .add_header("Authorization", token)
+        .json(&body)
+        .await
+}
+
+#[tokio::test]
+async fn us07_review_flow() {
+    let Some((s, _db)) = setup().await else { return };
+    let customer = login(&s, "stranka@popravi.test", "demogeslo").await;
+    let provider = login(&s, "mojster@popravi.test", "demogeslo").await;
+    let id = job_in_status(&s, &customer, &provider, "COMPLETED").await;
+
+    let r = post_review(&s, &customer, &id, json!({"rating": 5, "comment": "  Hitro in čisto.  "})).await;
+    r.assert_status(axum::http::StatusCode::CREATED);
+    let review: Value = r.json();
+    assert_eq!(review["rating"], 5);
+    assert_eq!(review["comment"], "Hitro in čisto.");
+    assert_eq!(review["can_edit"], true);
+
+    // AC3: job is REVIEWED and the transition is in the history
+    let job: Value = s
+        .get(&format!("/api/v1/job-requests/{id}"))
+        .add_header("Authorization", &customer)
+        .await
+        .json();
+    assert_eq!(job["status"], "REVIEWED");
+    let hist: Value = s
+        .get(&format!("/api/v1/job-requests/{id}/history"))
+        .add_header("Authorization", &customer)
+        .await
+        .json();
+    let last = hist.as_array().unwrap().last().unwrap();
+    assert_eq!(
+        (last["from_status"].as_str(), last["to_status"].as_str()),
+        (Some("COMPLETED"), Some("REVIEWED"))
+    );
+
+    // AC4: stats are recalculated
+    assert_eq!(provider_stats(&s, &provider).await, (5.0, 1));
+
+    // AC3: only one review per job
+    let r = post_review(&s, &customer, &id, json!({"rating": 3})).await;
+    r.assert_status(axum::http::StatusCode::CONFLICT);
+    assert_eq!(r.json::<Value>()["code"], "REVIEW_EXISTS");
+}
+
+#[tokio::test]
+async fn us07_review_rules() {
+    let Some((s, _db)) = setup().await else { return };
+    let customer = login(&s, "stranka@popravi.test", "demogeslo").await;
+    let provider = login(&s, "mojster@popravi.test", "demogeslo").await;
+    let admin = login(&s, "admin@popravi.test", "admingeslo").await;
+    s.post("/api/v1/auth/register")
+        .json(&json!({"email": "druga@primer.si", "full_name": "Druga Stranka", "password": "geslo1234", "role": "CUSTOMER"}))
+        .await
+        .assert_status(axum::http::StatusCode::CREATED);
+    let other = login(&s, "druga@primer.si", "geslo1234").await;
+
+    // AC1: only for COMPLETED jobs
+    let running = job_in_status(&s, &customer, &provider, "IN_PROGRESS").await;
+    post_review(&s, &customer, &running, json!({"rating": 4}))
+        .await
+        .assert_status(axum::http::StatusCode::CONFLICT);
+
+    let id = job_in_status(&s, &customer, &provider, "COMPLETED").await;
+    // AC1: only the customer who owns the job
+    for token in [&provider, &admin, &other] {
+        post_review(&s, token, &id, json!({"rating": 4})).await.assert_status_forbidden();
+    }
+    post_review(&s, &customer, &uuid::Uuid::new_v4().to_string(), json!({"rating": 4}))
+        .await
+        .assert_status_not_found();
+
+    // AC2: rating 1 to 5 as a whole number, comment up to 1000 chars
+    for bad in [json!(0), json!(6), json!(4.5)] {
+        let r = post_review(&s, &customer, &id, json!({"rating": bad})).await;
+        r.assert_status_bad_request();
+        assert_eq!(r.json::<Value>()["field"], "rating");
+    }
+    let r = post_review(&s, &customer, &id, json!({"rating": 4, "comment": "a".repeat(1001)})).await;
+    r.assert_status_bad_request();
+    assert_eq!(r.json::<Value>()["field"], "comment");
+
+    // nothing was saved by the failed attempts, a valid review with 1000 chars and no comment works
+    let r = post_review(&s, &customer, &id, json!({"rating": 4, "comment": "a".repeat(1000)})).await;
+    r.assert_status(axum::http::StatusCode::CREATED);
+    let blank = job_in_status(&s, &customer, &provider, "COMPLETED").await;
+    let r = post_review(&s, &customer, &blank, json!({"rating": 2, "comment": "   "})).await;
+    r.assert_status(axum::http::StatusCode::CREATED);
+    assert_eq!(r.json::<Value>()["comment"], Value::Null);
+}

@@ -41,6 +41,7 @@ impl Modify for BearerAuth {
         handlers::my_profile, handlers::update_my_profile,
         handlers::create_job, handlers::my_jobs, handlers::matching, handlers::get_job, handlers::job_history, handlers::change_status,
         handlers::create_quote, handlers::job_quotes, handlers::my_quote, handlers::update_quote, handlers::withdraw_quote, handlers::accept_quote, handlers::my_quotes,
+        handlers::create_review,
     )
 )]
 pub struct ApiDoc;
@@ -60,6 +61,7 @@ pub fn router(state: AppState, cors: CorsLayer) -> Router {
         .route("/job-requests/{id}/status", post(handlers::change_status))
         .route("/job-requests/{id}/quotes", get(handlers::job_quotes).post(handlers::create_quote))
         .route("/job-requests/{id}/my-quote", get(handlers::my_quote))
+        .route("/job-requests/{id}/review", post(handlers::create_review))
         .route("/quotes/mine", get(handlers::my_quotes))
         .route("/quotes/{id}", axum::routing::put(handlers::update_quote))
         .route("/quotes/{id}/withdraw", post(handlers::withdraw_quote))

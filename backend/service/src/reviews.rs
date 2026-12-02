@@ -1,7 +1,9 @@
 //! Provider reviews after a finished job, see docs/specs/001-ocena-izvajalca.
 use crate::error::{AppError, AppResult};
+use crate::workflow::{self, Actor};
 use chrono::{DateTime, Duration, FixedOffset, Utc};
-use entity::review;
+use entity::{quote, review, user, JobStatus};
+use sea_orm::{ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, TransactionTrait};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -61,6 +63,53 @@ pub fn to_dto(r: review::Model, user_id: Uuid, now: DateTime<Utc>) -> ReviewDto 
         created_at: r.created_at,
         comment: r.comment,
     }
+}
+
+fn review_exists() -> AppError {
+    AppError::new(409, "REVIEW_EXISTS", "Za to delo je ocena že oddana.")
+}
+
+/// Customer reviews the provider of a finished job. Spec 001 rules 1 to 7.
+pub async fn create(db: &DatabaseConnection, u: &user::Model, job_id: Uuid, input: ReviewInput) -> AppResult<ReviewDto> {
+    let txn = db.begin().await?;
+    // 404 if the job does not exist, 403 if the user cannot see it; the row stays locked until commit
+    let a = crate::jobs::access(&txn, u, job_id, true).await?;
+    if !a.is_owner {
+        return Err(AppError::forbidden("Oceno lahko odda samo stranka, ki je objavila povpraševanje."));
+    }
+    let (rating, comment) = validate(&input)?;
+    let existing = review::Entity::find()
+        .filter(review::Column::JobRequestId.eq(job_id))
+        .one(&txn)
+        .await?;
+    if existing.is_some() {
+        return Err(review_exists());
+    }
+    if a.job.status != JobStatus::Completed {
+        return Err(AppError::invalid_transition());
+    }
+    let accepted = quote::Entity::find_by_id(a.job.accepted_quote_id.unwrap_or_default())
+        .one(&txn)
+        .await?
+        .ok_or_else(AppError::invalid_transition)?;
+    let now = Utc::now();
+    let r = review::ActiveModel {
+        id: Set(Uuid::new_v4()),
+        job_request_id: Set(job_id),
+        customer_id: Set(u.id),
+        provider_id: Set(accepted.provider_id),
+        rating: Set(rating),
+        comment: Set(comment),
+        provider_reply: Set(None),
+        is_hidden: Set(false),
+        created_at: Set(now.fixed_offset()),
+    }
+    .insert(&txn)
+    .await?;
+    workflow::apply(&txn, a.job, JobStatus::Reviewed, Actor::OwnerCustomer, u.id, None, None).await?;
+    crate::providers::recompute_stats(&txn, accepted.provider_id).await?;
+    txn.commit().await?;
+    Ok(to_dto(r, u.id, now))
 }
 
 #[cfg(test)]
