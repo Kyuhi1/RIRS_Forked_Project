@@ -1,7 +1,7 @@
 # 001 Ocena izvajalca: tehnični načrt
 
 Specifikacija: [spec.md](spec.md)
-Status: osnutek (čaka na pregled uporabnika)
+Status: potrjeno
 
 ## Izhodišče (preverjeno v kodi in bazi)
 
