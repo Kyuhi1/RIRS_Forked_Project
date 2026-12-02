@@ -127,3 +127,15 @@ export interface ProviderProfile {
   avg_rating: number
   completed_jobs: number
 }
+
+/** ReviewDto from the backend (US-07). */
+export interface Review {
+  id: string
+  job_request_id: string
+  rating: number
+  comment: string | null
+  created_at: string
+  editable_until: string
+  /** true only for the author before editable_until */
+  can_edit: boolean
+}

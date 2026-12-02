@@ -62,6 +62,31 @@ Pipeline je v [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) in te
 
 Veja `main` je zaščitena: združitev je mogoča le prek pull requesta, v katerem so `lint`, `build` in `test` zeleni.
 
+## Agentno programiranje
+
+Za razvoj uporabljamo **Claude Code** (model Claude Opus 5.5). Zaženeš ga v korenu repozitorija z ukazom `claude`. Ob prvem zagonu potrdi zaupanje mapi, sicer pravila iz `.claude/settings.json` ne veljajo.
+
+Agentne datoteke:
+
+| Datoteka | Namen |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | ukazi (namestitev, zagon, lint, testi), struktura, konvencije, datoteke, ki jih agent ne sme spreminjati brez potrditve, varnostna pravila |
+| [`CLAUDE.md`](CLAUDE.md) | uvozi `AGENTS.md` (`@AGENTS.md`) in doda navodila samo za Claude Code |
+| [`.claude/skills/`](.claude/skills/) | postopki: `spec-flow`, `add-api-endpoint`, `add-frontend-page`, `write-tests`, `write-adr`, `create-pr` |
+| [`.claude/settings.json`](.claude/settings.json) | dovoljeni, vprašani in prepovedani ukazi (`.env`, ključi, `rm -rf`, `git push --force`, `gh pr merge`) ter hooki |
+| [`.claude/hooks/`](.claude/hooks/) | `guard-bash.sh` blokira nevarne ukaze, `format.sh` po vsaki spremembi požene `rustfmt` ali `eslint --fix` |
+| [`.mcp.json`](.mcp.json) | MCP strežnik `postgres` (samo branje) za lokalno bazo |
+| [`docs/specs/`](docs/specs/) | specifikacije po toku spec → plan → tasks |
+| [`.github/pull_request_template.md`](.github/pull_request_template.md) | predloga PR z razdelkom o uporabi agenta |
+
+MCP strežnik bere naslov baze iz okoljske spremenljivke, v konfiguraciji ni gesel. Pred zagonom `claude` jo nastavi, npr.:
+
+```bash
+export POPRAVI_MCP_DATABASE_URL="postgres://popravi:<geslo iz .env>@localhost:5432/popravi"
+```
+
+Agent sam požene lint in teste. Za API teste rabi ločeno testno bazo na vratih 55432 (ukaz je v `AGENTS.md`). Agent commita, pusha feature vejo in odpre PR z `gh`, PR pa odobri in združi samo človek.
+
 ## Dokumentacija
 
 Vsa dokumentacija je v mapi [docs](docs/):

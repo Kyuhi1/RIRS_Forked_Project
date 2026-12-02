@@ -4,6 +4,7 @@ pub mod error;
 pub mod jobs;
 pub mod providers;
 pub mod quotes;
+pub mod reviews;
 pub mod seed;
 pub mod workflow;
 

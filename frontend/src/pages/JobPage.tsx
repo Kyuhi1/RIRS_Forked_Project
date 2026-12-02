@@ -4,9 +4,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { budget, date, euro, jobStatusText, quoteStatusLabel, term } from '../lib/format'
-import type { HistoryItem, Job, JobStatus, ProviderProfile, Quote } from '../lib/types'
+import type { HistoryItem, Job, JobStatus, ProviderProfile, Quote, Review } from '../lib/types'
 import QuoteForm from '../components/QuoteForm'
 import QuotesTable from '../components/QuotesTable'
+import ReviewCard from '../components/ReviewCard'
+import ReviewForm from '../components/ReviewForm'
 import Timeline, { StatusBar, Stepper } from '../components/Timeline'
 
 export default function JobPage() {
@@ -32,6 +34,15 @@ export default function JobPage() {
     queryFn: () => api<Quote[]>(`/job-requests/${id}/quotes?sort=price`),
     enabled: user?.role === 'CUSTOMER',
   })
+  // US-07: the review is shown to the customer and the reviewed provider once the job is finished
+  const showReview =
+    !!job.data && (job.data.is_owner || job.data.is_accepted_provider) && ['COMPLETED', 'REVIEWED'].includes(job.data.status)
+  const review = useQuery({
+    queryKey: ['review', id],
+    queryFn: () => api<Review | null>(`/job-requests/${id}/review`),
+    enabled: showReview,
+  })
+  const [editingReview, setEditingReview] = useState(false)
   const verified = profile.data?.verification_status === 'VERIFIED'
   const [editing, setEditing] = useState(false)
   const [reason, setReason] = useState('')
@@ -161,6 +172,27 @@ export default function JobPage() {
             {history.data && <Timeline items={history.data} />}
           </div>
         </div>
+
+        {showReview && review.isSuccess && (
+          <div className="card">
+            <h2 className="mb-3 text-lg font-semibold">{j.is_owner ? 'Vaša ocena mojstra' : 'Ocena stranke'}</h2>
+            {review.data && !editingReview && (
+              <ReviewCard review={review.data} onEdit={j.is_owner ? () => setEditingReview(true) : undefined} />
+            )}
+            {j.is_owner && (editingReview || (!review.data && j.status === 'COMPLETED')) && (
+              <ReviewForm
+                jobId={id}
+                existing={editingReview ? review.data : null}
+                onCancel={editingReview ? () => setEditingReview(false) : undefined}
+                onSaved={() => {
+                  setEditingReview(false)
+                  refresh()
+                }}
+              />
+            )}
+            {!j.is_owner && !review.data && <p className="text-sm text-slate-600">Stranka še ni oddala ocene.</p>}
+          </div>
+        )}
 
         {error && <p className="error" role="alert">{error}</p>}
 

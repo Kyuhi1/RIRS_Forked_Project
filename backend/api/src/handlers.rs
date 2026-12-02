@@ -11,6 +11,7 @@ use service::{
     jobs::{self, CreateJobInput, HistoryDto, JobDto, JobListItem, MatchingPage, StatusInput},
     providers::{self, ProviderProfileDto, ProviderProfileInput},
     quotes::{self, MyQuoteItem, QuoteDto, QuoteInput, QuoteSort},
+    reviews::{self, ReviewDto, ReviewInput},
 };
 use utoipa::IntoParams;
 use uuid::Uuid;
@@ -146,4 +147,36 @@ pub async fn accept_quote(State(s): State<AppState>, CurrentUser(u): CurrentUser
 #[utoipa::path(get, path = "/api/v1/quotes/mine", security(("bearer" = [])), responses((status = 200, body = [MyQuoteItem])))]
 pub async fn my_quotes(State(s): State<AppState>, CurrentUser(u): CurrentUser) -> ApiResult<Json<Vec<MyQuoteItem>>> {
     Ok(Json(quotes::list_mine(&s.db, &u).await?))
+}
+
+#[utoipa::path(post, path = "/api/v1/job-requests/{id}/review", security(("bearer" = [])), request_body = ReviewInput,
+    responses((status = 201, body = ReviewDto), (status = 400), (status = 403), (status = 404), (status = 409)))]
+pub async fn create_review(
+    State(s): State<AppState>,
+    CurrentUser(u): CurrentUser,
+    Path(id): Path<Uuid>,
+    Json(input): Json<ReviewInput>,
+) -> ApiResult<(StatusCode, Json<ReviewDto>)> {
+    Ok((StatusCode::CREATED, Json(reviews::create(&s.db, &u, id, input).await?)))
+}
+
+#[utoipa::path(get, path = "/api/v1/job-requests/{id}/review", security(("bearer" = [])),
+    responses((status = 200, body = Option<ReviewDto>), (status = 403), (status = 404)))]
+pub async fn job_review(
+    State(s): State<AppState>,
+    CurrentUser(u): CurrentUser,
+    Path(id): Path<Uuid>,
+) -> ApiResult<Json<Option<ReviewDto>>> {
+    Ok(Json(reviews::get_for_job(&s.db, &u, id).await?))
+}
+
+#[utoipa::path(put, path = "/api/v1/reviews/{id}", security(("bearer" = [])), request_body = ReviewInput,
+    responses((status = 200, body = ReviewDto), (status = 400), (status = 403), (status = 404)))]
+pub async fn update_review(
+    State(s): State<AppState>,
+    CurrentUser(u): CurrentUser,
+    Path(id): Path<Uuid>,
+    Json(input): Json<ReviewInput>,
+) -> ApiResult<Json<ReviewDto>> {
+    Ok(Json(reviews::update(&s.db, &u, id, input).await?))
 }

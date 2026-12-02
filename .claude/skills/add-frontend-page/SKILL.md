@@ -9,6 +9,6 @@ description: Dodajanje nove strani ali komponente v React frontend. Uporabi, ko 
 2. Tip odgovora dodaj v `frontend/src/lib/types.ts`.
 3. Stran: `frontend/src/pages/XxxPage.tsx`. Za zgled vzemi `MyQuotesPage.tsx` (`useQuery` + `api<T>()`, stanje nalaganja, prazno stanje).
    Del obstoječe strani (npr. na `JobPage`) daj v `components/` in ga prikaži glede na vlogo in status.
-4. Obrazec: zod shema v `lib/forms.ts` z istimi omejitvami kot backend, napako `ApiError.field` prikaži pri polju. Vsak vnos ima `<label htmlFor>`.
+4. Obrazec: zod shemo izvozi iz datoteke obrazca (zgled `QuoteForm.tsx`), z istimi omejitvami kot backend. Napako strežnika prikaži z `applyServerError` iz `lib/forms.ts`. Vsak vnos ima `<label htmlFor>`.
 5. Pot v `App.tsx` z `RequireRole`, po potrebi `NavLink` v meniju.
 6. Testi: skill `write-tests`.

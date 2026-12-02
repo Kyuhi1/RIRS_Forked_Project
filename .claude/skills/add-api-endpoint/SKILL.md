@@ -8,7 +8,7 @@ description: Dodajanje nove REST končne točke v backend (Rust, Axum). Uporabi,
 Vedno sem pozabil kakšen korak (najpogosteje `ApiDoc`), zato po vrsti:
 
 1. **Service:** funkcija v `backend/service/src/<modul>.rs`, ki vrne `AppResult<XxxDto>`. Nov modul dodaj v `service/src/lib.rs`.
-   Preverjanja v tem vrstnem redu: vloga (403) → vir obstaja in je od uporabnika (404) → polja (400) → stanje (409).
+   Preverjanja v tem vrstnem redu: vir obstaja (404) → vloga ali tuj vir (403) → polja (400) → stanje (409). Za povpraševanje uporabi `jobs::access`.
 2. **DTO:** `XxxDto` (Serialize) in `XxxInput` (Deserialize), oba z `ToSchema`.
 3. **Handler:** v `backend/api/src/handlers.rs`, samo pokliče service. Kopiraj obliko sosednjega handlerja z `#[utoipa::path]`.
 4. **Router:** dodaj `.route(...)` in `handlers::ime` v `paths(...)` v `backend/api/src/lib.rs`.
