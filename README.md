@@ -75,11 +75,12 @@ Agentne datoteke:
 | [`.claude/skills/`](.claude/skills/) | postopki: `spec-flow`, `add-api-endpoint`, `add-frontend-page`, `write-tests`, `write-adr`, `create-pr` |
 | [`.claude/settings.json`](.claude/settings.json) | dovoljeni, vprašani in prepovedani ukazi (`.env`, ključi, `rm -rf`, `git push --force`, `gh pr merge`) ter hooki |
 | [`.claude/hooks/`](.claude/hooks/) | `guard-bash.sh` blokira nevarne ukaze, `format.sh` po vsaki spremembi požene `rustfmt` ali `eslint --fix` |
-| [`.mcp.json`](.mcp.json) | MCP strežnik `postgres` (samo branje) za lokalno bazo |
+| [`.mcp.json`](.mcp.json) | MCP strežnika: `postgres` (samo branje lokalne baze) in `popravi` (lasten, uporablja aplikacijo prek API) |
+| [`mcp-server/`](mcp-server/README.md) | lasten MCP strežnik v TypeScriptu: 5 orodij (kategorije, moja povpraševanja, ponudbe, objava povpraševanja, sprejem ponudbe) in 2 vira |
 | [`docs/specs/`](docs/specs/) | specifikacije po toku spec → plan → tasks |
 | [`.github/pull_request_template.md`](.github/pull_request_template.md) | predloga PR z razdelkom o uporabi agenta |
 
-MCP strežnik bere naslov baze iz okoljske spremenljivke, v konfiguraciji ni gesel. Pred zagonom `claude` jo nastavi, npr.:
+MCP strežnika bereta poverilnice iz okoljskih spremenljivk, v konfiguraciji ni gesel. Za `popravi` nastavi `POPRAVI_AGENT_EMAIL` in `POPRAVI_AGENT_PASSWORD` (glej [mcp-server/README.md](mcp-server/README.md)), za `postgres` pa naslov baze, npr.:
 
 ```bash
 export POPRAVI_MCP_DATABASE_URL="postgres://popravi:<geslo iz .env>@localhost:5432/popravi"

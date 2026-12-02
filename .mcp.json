@@ -6,6 +6,15 @@
       "env": {
         "DATABASE_URI": "${POPRAVI_MCP_DATABASE_URL}"
       }
+    },
+    "popravi": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "POPRAVI_API_URL": "${POPRAVI_API_URL:-http://localhost:8080}",
+        "POPRAVI_AGENT_EMAIL": "${POPRAVI_AGENT_EMAIL}",
+        "POPRAVI_AGENT_PASSWORD": "${POPRAVI_AGENT_PASSWORD}"
+      }
     }
   }
 }
