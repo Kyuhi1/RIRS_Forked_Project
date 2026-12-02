@@ -33,6 +33,18 @@ pub struct ProviderProfileInput {
     pub category_ids: Vec<Uuid>,
 }
 
+/// Public profile (US-09). Without tax number, postal codes, phone and e-mail (spec 002, rule 3).
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PublicProviderDto {
+    pub id: Uuid,
+    pub business_name: String,
+    pub description: String,
+    pub service_city: String,
+    pub category_names: Vec<String>,
+    pub avg_rating: f64,
+    pub completed_jobs: i32,
+}
+
 pub fn valid_postal_code(p: &str) -> bool {
     p.len() == 4 && p.chars().all(|c| c.is_ascii_digit())
 }
@@ -60,6 +72,34 @@ pub async fn to_dto<C: ConnectionTrait>(db: &C, p: provider_profile::Model) -> A
         category_ids: cats.iter().map(|c| c.id).collect(),
         category_names: cats.into_iter().map(|c| c.name).collect(),
         verification_status: p.verification_status,
+        avg_rating: crate::f(p.avg_rating),
+        completed_jobs: p.completed_jobs,
+    })
+}
+
+/// Profile that anyone may see: verified and with an active account. Otherwise 404, so it is not revealed
+/// that the account exists (spec 002, rule 2).
+pub async fn public_profile<C: ConnectionTrait>(db: &C, id: Uuid) -> AppResult<provider_profile::Model> {
+    let found = provider_profile::Entity::find_by_id(id)
+        .filter(provider_profile::Column::VerificationStatus.eq(VerificationStatus::Verified))
+        .find_also_related(user::Entity)
+        .one(db)
+        .await?;
+    match found {
+        Some((p, Some(u))) if u.is_active => Ok(p),
+        _ => Err(AppError::not_found()),
+    }
+}
+
+pub async fn get_public(db: &DatabaseConnection, id: Uuid) -> AppResult<PublicProviderDto> {
+    let p = public_profile(db, id).await?;
+    let cats = p.find_related(service_category::Entity).all(db).await?;
+    Ok(PublicProviderDto {
+        id: p.id,
+        business_name: p.business_name,
+        description: p.description,
+        service_city: p.service_city,
+        category_names: cats.into_iter().map(|c| c.name).collect(),
         avg_rating: crate::f(p.avg_rating),
         completed_jobs: p.completed_jobs,
     })

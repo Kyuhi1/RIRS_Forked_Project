@@ -9,7 +9,7 @@ use service::{
     auth::{self, LoginInput, LoginResponse, RegisterInput, UserDto},
     categories::{self, CategoryDto},
     jobs::{self, CreateJobInput, HistoryDto, JobDto, JobListItem, MatchingPage, StatusInput},
-    providers::{self, ProviderProfileDto, ProviderProfileInput},
+    providers::{self, ProviderProfileDto, ProviderProfileInput, PublicProviderDto},
     quotes::{self, MyQuoteItem, QuoteDto, QuoteInput, QuoteSort},
     reviews::{self, ReviewDto, ReviewInput},
 };
@@ -34,6 +34,11 @@ pub async fn me(CurrentUser(u): CurrentUser) -> Json<UserDto> {
 #[utoipa::path(get, path = "/api/v1/categories", responses((status = 200, body = [CategoryDto])))]
 pub async fn categories(State(s): State<AppState>) -> ApiResult<Json<Vec<CategoryDto>>> {
     Ok(Json(categories::list_active(&s.db).await?))
+}
+
+#[utoipa::path(get, path = "/api/v1/providers/{id}", responses((status = 200, body = PublicProviderDto), (status = 404)))]
+pub async fn public_provider(State(s): State<AppState>, Path(id): Path<Uuid>) -> ApiResult<Json<PublicProviderDto>> {
+    Ok(Json(providers::get_public(&s.db, id).await?))
 }
 
 #[utoipa::path(get, path = "/api/v1/providers/me", security(("bearer" = [])), responses((status = 200, body = ProviderProfileDto)))]

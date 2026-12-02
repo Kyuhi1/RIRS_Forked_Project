@@ -754,3 +754,48 @@ async fn us07_avg_rating() {
     // AC4: (5 + 4 + 4) / 3 = 4.33, rounded to 2 decimals
     assert_eq!(provider_stats(&s, &provider).await, (4.33, 3));
 }
+
+async fn profile_id(s: &TestServer, provider: &str) -> String {
+    let p: Value = s.get("/api/v1/providers/me").add_header("Authorization", provider).await.json();
+    p["id"].as_str().unwrap().to_string()
+}
+
+#[tokio::test]
+async fn us09_public_profile() {
+    let Some((s, db)) = setup().await else { return };
+    let verified = profile_id(&s, &login(&s, "mojster@popravi.test", "demogeslo").await).await;
+    let pending = profile_id(&s, &login(&s, "novi.mojster@popravi.test", "demogeslo").await).await;
+
+    // AC1, AC4: visible without a token, with the fields from the story
+    let r = s.get(&format!("/api/v1/providers/{verified}")).await;
+    r.assert_status_ok();
+    let p: Value = r.json();
+    assert_eq!(p["id"], verified.as_str());
+    for f in [
+        "business_name",
+        "description",
+        "service_city",
+        "category_names",
+        "avg_rating",
+        "completed_jobs",
+    ] {
+        assert!(!p[f].is_null(), "manjka {f}");
+    }
+    assert!(!p["category_names"].as_array().unwrap().is_empty());
+    // AC3: no contact data, tax number or postal codes
+    for f in ["phone", "email", "tax_number", "service_postal_codes", "user_id"] {
+        assert!(p.get(f).is_none(), "{f} ne sme biti javen");
+    }
+
+    // AC4: only verified providers with an active account, everything else is 404
+    s.get(&format!("/api/v1/providers/{pending}")).await.assert_status_not_found();
+    s.get(&format!("/api/v1/providers/{}", uuid::Uuid::new_v4()))
+        .await
+        .assert_status_not_found();
+    db.execute_unprepared(&format!(
+        "UPDATE users SET is_active = false WHERE id = (SELECT user_id FROM provider_profiles WHERE id = '{verified}')"
+    ))
+    .await
+    .unwrap();
+    s.get(&format!("/api/v1/providers/{verified}")).await.assert_status_not_found();
+}

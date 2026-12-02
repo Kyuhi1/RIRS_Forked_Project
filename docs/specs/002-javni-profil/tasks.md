@@ -4,7 +4,7 @@ Plan: [plan.md](plan.md). Po vsaki nalogi: lint in testi za spremenjeni del, odk
 
 ## Backend
 
-- [ ] **T1 Javni profil.** V `service/src/providers.rs` dodaj `PublicProviderDto`, `public_profile` (VERIFIED in `is_active`, sicer 404) in `get_public`. Handler `public_provider`, pot `GET /providers/{id}` brez prijave, `ApiDoc`.
+- [x] **T1 Javni profil.** V `service/src/providers.rs` dodaj `PublicProviderDto`, `public_profile` (VERIFIED in `is_active`, sicer 404) in `get_public`. Handler `public_provider`, pot `GET /providers/{id}` brez prijave, `ApiDoc`.
   Test: `us09_public_profile` (brez žetona 200 s polji iz AC1, ni `tax_number`, `service_postal_codes`, `phone`, `email`; `PENDING`, blokiran račun in neobstoječ profil 404). (AC1, AC3, AC4)
 - [ ] **T2 Ocene na profilu.** `short_name`, `PublicReviewDto`, `PublicReviewPage` in `public_reviews` (samo neskrite, od najnovejše, 10 na stran, `total`). Handler `public_provider_reviews`, pot `GET /providers/{id}/reviews`.
   Test: unit `short_name`; `us09_public_reviews` (11 ocen, ena skrita, vrstni red, "Ana N.", `page = 0` kot 1, `page = 99` prazna, nepreverjen 404). (AC2)
