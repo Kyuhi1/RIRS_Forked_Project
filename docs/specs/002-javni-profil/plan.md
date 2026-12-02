@@ -1,7 +1,7 @@
 # 002 Javni profil izvajalca: tehnični načrt
 
 Specifikacija: [spec.md](spec.md)
-Status: osnutek
+Status: potrjeno
 
 ## Izhodišče (preverjeno v kodi in bazi)
 
