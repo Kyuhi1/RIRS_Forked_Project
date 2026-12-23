@@ -11,6 +11,7 @@ import ReviewCard from '../components/ReviewCard'
 import ReviewForm from '../components/ReviewForm'
 import Timeline, { StatusBar, Stepper } from '../components/Timeline'
 
+// eslint-disable-next-line complexity -- existing page with all job states, split it at the next bigger change
 export default function JobPage() {
   const { id = '' } = useParams()
   const { user } = useAuth()

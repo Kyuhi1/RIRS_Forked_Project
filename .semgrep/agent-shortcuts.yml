@@ -1,0 +1,19 @@
+# Agent shortcuts that ESLint and Clippy do not find.
+rules:
+  - id: rust-ignored-error
+    languages: [rust]
+    severity: ERROR
+    message: Napaka je tiho prezrta. Obdelaj jo ali jo vrni z `?`.
+    pattern-regex: Err\(\w+\)\s*=>\s*(\{\s*\}|\(\))
+
+  - id: ts-ignored-promise-error
+    languages: [typescript]
+    severity: ERROR
+    message: Napaka je tiho prezrta. Obdelaj jo ali jo prikaži uporabniku.
+    pattern: $PROMISE.catch(() => {})
+
+  - id: ts-not-implemented
+    languages: [typescript]
+    severity: ERROR
+    message: Nedokončana implementacija.
+    pattern: throw new Error("=~/not implemented|todo/i")

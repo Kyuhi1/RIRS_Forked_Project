@@ -26,3 +26,6 @@ Thumbs.db
 
 # pokritost testov
 coverage/
+
+# MegaLinter
+megalinter-reports/

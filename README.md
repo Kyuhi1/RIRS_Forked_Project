@@ -62,6 +62,12 @@ Pipeline je v [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) in te
 
 E2E testi so v ločenem [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) in tečejo ob pull requestu v `main`. Pet testov (Playwright, `frontend/e2e/`) v brskalniku preveri glavne tokove. Rezultat vsakega zagona se zapiše kot komentar v PR, za padle teste pa se naloži še video (artefakt `e2e-videi`, povezava je v komentarju).
 
+Analiza kode je v [`.github/workflows/mega-linter.yml`](.github/workflows/mega-linter.yml) in teče ob pull requestu v `main`. MegaLinter ([`.mega-linter.yml`](.mega-linter.yml)) rezultat zapiše kot komentar v PR:
+
+- kakovost: ESLint in Clippy (napake, neuporabljena koda, zahtevnost), jscpd (podvojena koda, največ 3 %),
+- bližnjice agentov: prazen `catch` ali `Err(_) => {}`, nedokončana koda (`todo!`, `not implemented`), izključeni testi (`test.skip`, `test.only`, `#[ignore]` brez razloga), lastna pravila so v [`.semgrep/agent-shortcuts.yml`](.semgrep/agent-shortcuts.yml),
+- varnost: Semgrep (Rust, TypeScript, React, OWASP) in Trivy (ranljive odvisnosti stopnje HIGH in CRITICAL).
+
 Veja `main` je zaščitena: združitev je mogoča le prek pull requesta, v katerem so `lint`, `build` in `test` zeleni.
 
 ## Agentno programiranje
