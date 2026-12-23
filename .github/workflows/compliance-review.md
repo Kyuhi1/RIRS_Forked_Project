@@ -12,7 +12,8 @@ if: github.event.pull_request.merged == true
 engine: gemini
 model: gemini-3.5-flash-lite
 timeout-minutes: 15
-inlined-imports: true # always use the instructions below, not an older version from the PR base
+# always use the instructions below, not an older version from the PR base
+inlined-imports: true
 
 permissions:
   contents: read
