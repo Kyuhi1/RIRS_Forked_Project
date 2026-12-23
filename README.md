@@ -68,6 +68,8 @@ Analiza kode je v [`.github/workflows/mega-linter.yml`](.github/workflows/mega-l
 - bližnjice agentov: prazen `catch` ali `Err(_) => {}`, nedokončana koda (`todo!`, `not implemented`), izključeni testi (`test.skip`, `test.only`, `#[ignore]` brez razloga), lastna pravila so v [`.semgrep/agent-shortcuts.yml`](.semgrep/agent-shortcuts.yml),
 - varnost: Semgrep (Rust, TypeScript, React, OWASP) in Trivy (ranljive odvisnosti stopnje HIGH in CRITICAL).
 
+Varnostni pregled konfiguracije agenta je v [`.github/workflows/agent-scan.yml`](.github/workflows/agent-scan.yml). Teče le, če pull request spremeni `SKILL.md`, `.mcp.json` ali `.github/mcp.json`. Snyk Agent Scan pregleda skille in MCP konfiguracijo, MCP strežnikov pri tem ne zažene, rezultat pa zapiše kot komentar v PR. Žeton je v GitHub Secret `SNYK_TOKEN`.
+
 Veja `main` je zaščitena: združitev je mogoča le prek pull requesta, v katerem so `lint`, `build` in `test` zeleni.
 
 ## Agentno programiranje

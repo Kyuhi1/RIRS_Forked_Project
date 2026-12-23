@@ -1,0 +1,49 @@
+name: Agent Scan
+
+# only when the agent configuration changes
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/SKILL.md'
+      - .mcp.json
+      - .github/mcp.json
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  agent-scan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash # turns on pipefail, so a failed scan is not hidden by "tee"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # MCP servers from the PR must never start: the scanner asks before each start and
+      # </dev/null answers "no". Do not add --ci, it needs --dangerously-run-mcp-servers.
+      - name: Scan skills and MCP configuration
+        run: uvx snyk-agent-scan@0.7.5 scan .mcp.json .github/mcp.json .claude/skills </dev/null 2>&1 | tee scan.txt
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      - name: Comment on the PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          RESULT: ${{ job.status == 'success' && '✅ pregled je končan' || '❌ pregled ni uspel' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "## Varnostni pregled konfiguracije agenta: $RESULT"
+            echo "Pregledano: \`.mcp.json\`, \`.github/mcp.json\`, \`.claude/skills\`. MCP strežniki se ne zaženejo."
+            echo '```'
+            cat scan.txt || echo "Pregled ni tekel, glej zagon."
+            echo '```'
+            echo "[Zagon]($RUN_URL)"
+          } > comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
