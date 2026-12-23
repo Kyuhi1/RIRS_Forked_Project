@@ -41,7 +41,7 @@ Besedila in napake so v slovenščini, imena v kodi v angleščini.
 - Status dela spreminjaj samo prek `workflow.rs`, ker tam so pravila in zapis v zgodovino.
 - Frontend kliče API samo prek `api<T>()` s TanStack Query, zod shema obrazca se izvozi iz iste datoteke kot obrazec (npr. `quoteSchema` v `QuoteForm.tsx`), napake strežnika prikaže `applyServerError` iz `lib/forms.ts`.
 - Delo v veji `feature/...`, v `main` samo prek PR. Commit: `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`.
-- GitHub: po vsaki končani nalogi commit, na koncu push in PR z `gh` (skill `create-pr`). PR odobri in združi samo uporabnik.
+- GitHub: commit po vsaki končani nalogi, ko uporabnik pregleda in potrdi spremembe, na koncu push in PR z `gh` (skill `create-pr`). PR odobri in združi samo uporabnik.
 - Postopki so v skillih: `spec-flow`, `add-api-endpoint`, `add-frontend-page`, `write-tests`, `write-adr`, `create-pr`.
 
 ## Pred oddajo
