@@ -10,6 +10,17 @@ export default tseslint.config(
     files: ['**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
-    rules: reactHooks.configs.recommended.rules,
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      complexity: ['error', 15],
+      'no-unreachable': 'error',
+      // agent shortcuts: skipped or focused tests
+      'no-restricted-properties': [
+        'error',
+        ...['test', 'it', 'describe'].flatMap((object) =>
+          ['only', 'skip'].map((property) => ({ object, property, message: 'Test ne sme ostati izključen ali edini.' })),
+        ),
+      ],
+    },
   },
 )

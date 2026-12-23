@@ -1,0 +1,4 @@
+{
+  "threshold": 3,
+  "ignore": ["**/node_modules/**", "**/target/**", "**/dist/**", "**/test/**", "**/tests/**", "**/*.md", "**/package-lock.json", "**/Cargo.lock"]
+}

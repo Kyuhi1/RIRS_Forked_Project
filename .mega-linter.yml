@@ -1,0 +1,56 @@
+# MegaLinter, https://megalinter.io/latest/config-file/
+ENABLE_LINTERS:
+  - TYPESCRIPT_ES # code quality: frontend, mcp-server
+  - TSX_ESLINT # code quality: React components
+  - RUST_CLIPPY # code quality: backend
+  - COPYPASTE_JSCPD # duplicated code, threshold in .jscpd.json
+  - REPOSITORY_SEMGREP # security rules and agent shortcuts
+  - REPOSITORY_TRIVY # known vulnerabilities in npm and cargo dependencies
+
+# only files changed in the PR (Clippy, jscpd and Trivy can only check the whole project)
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+FLAVOR_SUGGESTIONS: false
+
+# ESLint: same version and rules as "npm run lint" in frontend
+PRE_COMMANDS:
+  - command: npm ci --prefix frontend --include=dev --ignore-scripts
+    cwd: workspace
+    continue_if_failed: false
+    run_before_linters: true
+TYPESCRIPT_ES_CLI_EXECUTABLE: frontend/node_modules/.bin/eslint
+TYPESCRIPT_ES_RULES_PATH: frontend
+TYPESCRIPT_ES_CONFIG_FILE: eslint.config.js
+TSX_ESLINT_CLI_EXECUTABLE: frontend/node_modules/.bin/eslint
+TSX_ESLINT_RULES_PATH: frontend
+TSX_ESLINT_CONFIG_FILE: eslint.config.js
+
+RUST_CLIPPY_CLI_EXECUTABLE: [cargo, clippy]
+RUST_CLIPPY_TIMEOUT_SECONDS: 900
+RUST_CLIPPY_ARGUMENTS:
+  - --manifest-path=backend/Cargo.toml
+  - --workspace
+  - --all-targets
+  - --target-dir=/tmp/clippy # outside the repo, so other linters do not scan it
+  - --
+  - -Dwarnings
+  - -Wclippy::cognitive_complexity
+  # agent shortcuts: unfinished code and tests skipped without a reason
+  - -Wclippy::todo
+  - -Wclippy::unimplemented
+  - -Wclippy::ignore_without_reason
+
+REPOSITORY_SEMGREP_CLI_LINT_MODE: list_of_files
+REPOSITORY_SEMGREP_FILE_EXTENSIONS: ['.rs', '.ts', '.tsx', '.js', '.yml']
+REPOSITORY_SEMGREP_RULESETS:
+  - p/rust
+  - p/typescript
+  - p/react
+  - p/owasp-top-ten
+  - .semgrep/agent-shortcuts.yml
+
+# only dependencies, without Dockerfile checks
+REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS: [--scanners, 'vuln,misconfig']
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --scanners=vuln
+  - --severity=HIGH,CRITICAL
