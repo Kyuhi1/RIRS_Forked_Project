@@ -1,0 +1,78 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: popravi
+          POSTGRES_PASSWORD: popravi
+          POSTGRES_DB: popravi_e2e
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U popravi"
+          --health-interval 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: frontend
+        # "bash" turns on pipefail, so "npm run e2e | tee" still fails when a test fails
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - run: cargo build -p api
+        working-directory: backend
+      - run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run E2E tests
+        run: npm run e2e | tee e2e.log
+      - name: Upload videos of failed tests
+        id: videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-videi
+          path: frontend/test-results/**/*.webm
+          if-no-files-found: ignore
+      - name: Comment on the PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          RESULT: ${{ job.status == 'success' && '✅ uspešno' || '❌ neuspešno' }}
+          VIDEOS_URL: ${{ steps.videos.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "## E2E testi: $RESULT"
+            echo '```'
+            grep -E '^ +(✓|✘|[0-9]+ (passed|failed))' e2e.log || echo "Testi niso tekli, glej zagon."
+            echo '```'
+            if [ -n "$VIDEOS_URL" ]; then
+              echo "🎬 **[Videi padlih testov]($VIDEOS_URL)**"
+              find test-results -name '*.webm' | sed 's/^/- /'
+            fi
+            echo
+            echo "[Zagon]($RUN_URL)"
+          } > comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
