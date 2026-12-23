@@ -60,6 +60,8 @@ Pipeline je v [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) in te
 3. **test**: zažene teste (vitest in `cargo llvm-cov` s PostgreSQL storitvijo) in naloži poročila o pokritosti kot artefakta.
 4. **deploy**: teče samo ob pushu v `main`, ko so `lint`, `build` in `test` uspešni. Prenese artefakta iz `build`, brez ponovne gradnje objavi frontend na Vercel, backend pa kot Docker sliko v GHCR in sproži posodobitev na Renderu. Skrivnosti so v GitHub okolju `production`.
 
+E2E testi so v ločenem [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) in tečejo ob pull requestu v `main`. Pet testov (Playwright, `frontend/e2e/`) v brskalniku preveri glavne tokove. Rezultat vsakega zagona se zapiše kot komentar v PR, za padle teste pa se naloži še video (artefakt `e2e-videi`, povezava je v komentarju).
+
 Veja `main` je zaščitena: združitev je mogoča le prek pull requesta, v katerem so `lint`, `build` in `test` zeleni.
 
 ## Agentno programiranje

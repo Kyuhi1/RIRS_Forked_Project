@@ -14,6 +14,7 @@ Besedila in napake so v slovenščini, imena v kodi v angleščini.
 
 - Testna baza: `docker start popravi-test-db || docker run -d --name popravi-test-db -e POSTGRES_USER=popravi -e POSTGRES_PASSWORD=popravi -p 55432:5432 postgres:18`
 - MCP strežnik (`mcp-server/`): `npm ci`, `npm run build`, lint `npm run lint`, testi `npm test`.
+- E2E testi (Playwright, `frontend/e2e/`): testna baza z `docker exec popravi-test-db createdb -U popravi popravi_e2e`, nato v `frontend/` `npx playwright install chromium` in `npm run e2e`. Backend in frontend zažene sam na portih 8090 in 5190.
 - Razvojna baza: `docker compose up -d db`. Cela aplikacija: `docker compose up --build`.
 - Če `cargo` ni najden: `export PATH=/opt/homebrew/opt/rustup/bin:$PATH`.
 
