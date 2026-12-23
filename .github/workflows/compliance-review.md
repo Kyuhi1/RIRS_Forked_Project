@@ -8,14 +8,15 @@ on:
     branches: [main]
 if: github.event.pull_request.merged == true
 
-engine: copilot
+# Copilot Free and Student do not work with gh-aw, see github/gh-aw issue 74814
+engine: gemini
+model: gemini-3.5-flash-lite
 timeout-minutes: 15
 
 permissions:
   contents: read
   pull-requests: read
   issues: read
-  copilot-requests: none # personal repo, inference uses COPILOT_GITHUB_TOKEN
 
 tools:
   github:
@@ -23,6 +24,7 @@ tools:
 
 # the agent itself is read-only, these are the only two things it may write
 safe-outputs:
+  threat-detection: false # this extra check would also need Copilot
   create-issue:
     title-prefix: "[skladnost] "
     max: 1
