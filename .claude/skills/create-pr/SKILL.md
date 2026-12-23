@@ -8,7 +8,7 @@ description: Commit, push in odprtje pull requesta na GitHubu z gh CLI. Uporabi,
 PR odobri in združi samo uporabnik. `gh pr merge` in `gh pr review` sta blokirana.
 
 1. Preveri vejo (`git status -sb`). Na `main` ne delaj: ustvari `git switch -c feature/<ime>`.
-2. Poženi lint in teste (AGENTS.md). Če ne uspejo, popravi in ne commitaj.
+2. Poženi lint in teste (AGENTS.md). Če ne uspejo, popravi in ne commitaj. Če si spremenil `.github/workflows/compliance-review.md`, poženi še `gh aw compile compliance-review`.
 3. Napiši, kaj si implementiral, in počakaj, da uporabnik pregleda spremembe. Brez njegove potrditve ne commitaj.
 4. Commit: `git add <datoteke>` (ne `git add -A`, da ne zajameš tujih datotek), `git commit -m "feat: ..."`. En commit = ena naloga iz `tasks.md`.
 5. Push: `git push -u origin HEAD`.
