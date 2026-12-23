@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { api, ApiError } from '../lib/api'
+import { date } from '../lib/format'
 import type { PublicProvider, PublicReviewPage } from '../lib/types'
 
 const rating1 = (v: number) => v.toFixed(1).replace('.', ',')
@@ -52,7 +53,7 @@ export default function ProviderPublicPage() {
               </p>
               {x.comment && <p className="whitespace-pre-line">{x.comment}</p>}
               <p className="text-slate-500">
-                {x.customer_name}
+                {x.customer_name}, {date(x.created_at)}
               </p>
             </li>
           ))}

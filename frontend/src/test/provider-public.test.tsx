@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ProviderPublicPage from '../pages/ProviderPublicPage'
+import { date } from '../lib/format'
 import { mockFetch, renderPage } from './utils'
 
 const provider = {
@@ -25,7 +26,7 @@ describe('US-09 javni profil izvajalca', () => {
     expect(screen.getByLabelText('Povprečna ocena 4,3')).toBeInTheDocument()
     expect(screen.getByText(/12 opravljenih del/)).toBeInTheDocument()
     expect(await screen.findByText('ocena 1')).toBeInTheDocument()
-    expect(screen.getByText(/Ana N\./)).toBeInTheDocument()
+    expect(screen.getByText(`Ana N., ${date('2026-11-20T10:00:00Z')}`)).toBeInTheDocument()
   })
 
   it('brez ocen prikaže besedilo in ni straničenja', async () => {
