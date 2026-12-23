@@ -24,10 +24,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # second scanner for skills: runs locally, without a token or a daily limit
+      - name: Scan skills with Cisco Skill Scanner
+        id: cisco
+        run: uvx --from cisco-ai-skill-scanner@2.3.4 skill-scanner scan-all .claude/skills --format markdown --detailed 2>&1 | tee cisco.txt
       # MCP servers from the PR must never start: the scanner asks before each start and
       # </dev/null answers "no". Do not add --ci, it needs --dangerously-run-mcp-servers.
-      - name: Scan skills and MCP configuration
-        run: uvx snyk-agent-scan@0.7.5 scan .mcp.json .github/mcp.json .claude/skills </dev/null 2>&1 | tee scan.txt
+      - name: Scan skills and MCP configuration with Snyk Agent Scan
+        id: snyk
+        if: always()
+        run: uvx snyk-agent-scan@0.7.5 scan .mcp.json .github/mcp.json .claude/skills </dev/null 2>&1 | tee snyk.txt
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
       - name: Comment on the PR
@@ -35,14 +41,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          RESULT: ${{ job.status == 'success' && '✅ pregled je končan' || '❌ pregled ni uspel' }}
+          CISCO: ${{ steps.cisco.outcome == 'success' && '✅ pregled je končan' || '❌ ni pregledano' }}
+          SNYK: ${{ steps.snyk.outcome == 'success' && '✅ pregled je končan' || '❌ ni pregledano' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "## Varnostni pregled konfiguracije agenta: $RESULT"
-            echo "Pregledano: \`.mcp.json\`, \`.github/mcp.json\`, \`.claude/skills\`. MCP strežniki se ne zaženejo."
+            echo "## Varnostni pregled konfiguracije agenta"
+            echo "### Cisco Skill Scanner: $CISCO"
+            echo "Obseg: \`.claude/skills\`."
+            echo '~~~~' # the report itself contains ``` blocks
+            cat cisco.txt || echo "Pregled ni tekel, glej zagon."
+            echo '~~~~'
+            echo "### Snyk Agent Scan: $SNYK"
+            echo "Obseg: \`.mcp.json\`, \`.github/mcp.json\`, \`.claude/skills\`. MCP strežniki se ne zaženejo."
             echo '```'
-            cat scan.txt || echo "Pregled ni tekel, glej zagon."
+            cat snyk.txt || echo "Pregled ni tekel, glej zagon."
             echo '```'
             echo "[Zagon]($RUN_URL)"
           } > comment.md
