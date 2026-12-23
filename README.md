@@ -72,7 +72,7 @@ Varnostni pregled konfiguracije agenta je v [`.github/workflows/agent-scan.yml`]
 
 Veja `main` je zaščitena: združitev je mogoča le prek pull requesta, v katerem so `lint`, `build` in `test` zeleni.
 
-Po združitvi PR v `main` agent (GitHub Agentic Workflows, GitHub Copilot) primerja spremembe s specifikacijami in ADR. Navodila so v [`.github/workflows/compliance-review.md`](.github/workflows/compliance-review.md). Povzetek zapiše kot komentar v PR, ob odstopanju pa odpre issue. Agent ima samo pravice za branje, potrebuje GitHub Secret `COPILOT_GITHUB_TOKEN`. Po spremembi datoteke `.md` je treba ponovno ustvariti `.lock.yml` (tega ne urejamo ročno):
+Po združitvi PR v `main` agent (GitHub Agentic Workflows, model Gemini) primerja spremembe s specifikacijami in ADR. Navodila so v [`.github/workflows/compliance-review.md`](.github/workflows/compliance-review.md). Povzetek zapiše kot komentar v PR, ob odstopanju pa odpre issue. Agent ima samo pravice za branje, potrebuje GitHub Secret `GEMINI_API_KEY`. Po spremembi datoteke `.md` je treba ponovno ustvariti `.lock.yml` (tega ne urejamo ročno):
 
 ```bash
 gh aw compile compliance-review
